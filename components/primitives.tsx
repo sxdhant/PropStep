@@ -77,6 +77,36 @@ export function Split({ children }: { children: ReactNode }) {
   return <>{splitNode(children, { i: 0 })}</>;
 }
 
+/* Same masked reveal, but letter by letter (reuses .split-w/.split-i and the --wi stagger, so no new CSS/JS is needed) */
+function splitLettersNode(node: ReactNode, counter: { i: number }): ReactNode {
+  return Children.map(node, (child) => {
+    if (typeof child === "string" || typeof child === "number") {
+      return String(child)
+        .split("")
+        .map((ch, idx) => {
+          if (/^\s$/.test(ch)) return ch;
+          const wi = counter.i++;
+          return (
+            <span className="split-w" key={`l${idx}`}>
+              <span className="split-i" style={{ "--wi": wi } as CSSProperties}>
+                {ch}
+              </span>
+            </span>
+          );
+        });
+    }
+    if (isValidElement(child)) {
+      const el = child as ReactElement<{ children?: ReactNode }>;
+      return cloneElement(el, undefined, splitLettersNode(el.props.children, counter));
+    }
+    return child;
+  });
+}
+
+export function SplitLetters({ children }: { children: ReactNode }) {
+  return <>{splitLettersNode(children, { i: 0 })}</>;
+}
+
 /* ---------- Photo (next/image + Unsplash loader) ---------- */
 type PhotoProps = {
   id: string;

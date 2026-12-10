@@ -847,7 +847,7 @@ html[data-theme="night"] .hero__night { opacity: 1; }
   max-width: none;
   white-space: nowrap;
   color: #fff;
-  font-size: clamp(1.3rem, 0.5rem + 4.4vw, 5.6rem);
+  font-size: clamp(1.4rem, 0.5rem + 4.9vw, 6.1rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   font-weight: 600;
@@ -871,7 +871,7 @@ html[data-theme="night"] .hero__night { opacity: 1; }
   60%, 100% { background-position: -60% 0; }
 }
 /* Phones: smaller type so the line keeps fitting (this comes after the base rule so it wins) */
-@media (max-width: 479px) { .hero__title { font-size: clamp(0.95rem, 0.3rem + 5vw, 2.1rem); } }
+@media (max-width: 479px) { .hero__title { font-size: clamp(1.02rem, 0.3rem + 5.5vw, 2.3rem); } }
 .hero__lead { margin-top: 18px; max-width: 44ch; color: rgba(255, 255, 255, 0.86); font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem); line-height: 1.55; text-shadow: 0 1px 3px rgba(8, 15, 30, 0.45), 0 2px 16px rgba(8, 15, 30, 0.5); }
 .hero__find { grid-row: 4; grid-column: 1 / -1; justify-self: center; width: min(100%, 1120px); }
 @media (min-width: 900px) { .hero__find { grid-row: 3; } }

@@ -6,7 +6,7 @@ import SplashIntro from "@/components/SplashIntro";
 import Icon from "@/components/Icon";
 import { ArticleCard, BrowseAllCard, ListingCard, LocalityFlipCard } from "@/components/cards";
 import { CtaSection, Marquee, NoFooterCta, NriBand, Process, StatsBlock } from "@/components/blocks";
-import { SectionHead, Split } from "@/components/primitives";
+import { SectionHead, Split, SplitLetters } from "@/components/primitives";
 import { Pillars, Rail, Testimonials, type Pillar } from "@/components/widgets";
 import BookSlider from "@/components/ui/book-slider";
 import { ARTICLES } from "@/lib/articles";
@@ -97,9 +97,9 @@ export default async function Home() {
           <div className="container hero__content">
             <div className="hero__copy">
               <h1 className="hero__title" id="hero-title" data-split="">
-                <Split>
+                <SplitLetters>
                   <span className="hero__title-accent">Step</span> into a better <span className="hero__title-accent">Address.</span>
-                </Split>
+                </SplitLetters>
               </h1>
               <p className="hero__lead" data-reveal="" style={{ "--delay": "420ms" } as CSSProperties}>
                 Verified properties from across the market, and an advisor beside you from first shortlist to the keys at a better address.
