@@ -2690,8 +2690,8 @@ body:has([data-no-footer-cta]) .footer-grid { padding-top: 0; }
   grid-template-columns: 0.85fr 1.3fr 1.35fr;
   gap: 8px;
   padding: 10px 12px;
-  background: rgba(var(--glass-rgb), 0.98);
-  border: 1px solid var(--line);
+  background: var(--orange-50);
+  border: 1px solid var(--orange-100);
   border-radius: var(--r-lg);
   box-shadow: 0 14px 30px -10px rgba(15, 36, 70, 0.35), 0 3px 8px rgba(15, 36, 70, 0.16);
   transform: translateY(0);
