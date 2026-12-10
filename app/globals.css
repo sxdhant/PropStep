@@ -844,17 +844,33 @@ html[data-theme="night"] .hero__night { opacity: 1; }
 }
 .hero__title {
   margin-top: 0;
-  max-width: 19ch; /* wide enough for the capitals of STEP / ADDRESS: two lines at every size */
+  max-width: none;
+  white-space: nowrap;
   color: #fff;
-  font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.6rem);
+  font-size: clamp(1.3rem, 0.5rem + 4.4vw, 5.6rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   font-weight: 600;
 }
-/* "Step" and "address." in the logo orange, the words between in white */
-.hero__title-accent { color: var(--orange-500); text-transform: uppercase; }
-/* Phones: smaller type, and the full width, so the capitals of STEP / ADDRESS stay on two lines (this comes after the base rule so it wins) */
-@media (max-width: 479px) { .hero__title { font-size: clamp(1.45rem, 7.4vw, 2.1rem); max-width: none; } }
+/* "Step" and "address." in the logo orange, with a glossy diagonal sheen sweeping across each */
+.hero__title-accent {
+  position: relative;
+  display: inline-block;
+  color: var(--orange-500);
+  text-transform: uppercase;
+  background: linear-gradient(115deg, var(--orange-500) 40%, #ffe3b0 50%, var(--orange-500) 60%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: hero-title-sheen 5s ease-in-out infinite;
+}
+@keyframes hero-title-sheen {
+  0%, 20% { background-position: 100% 0; }
+  60%, 100% { background-position: -60% 0; }
+}
+/* Phones: smaller type so the line keeps fitting (this comes after the base rule so it wins) */
+@media (max-width: 479px) { .hero__title { font-size: clamp(0.95rem, 0.3rem + 5vw, 2.1rem); } }
 .hero__lead { margin-top: 18px; max-width: 44ch; color: rgba(255, 255, 255, 0.86); font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem); line-height: 1.55; text-shadow: 0 1px 3px rgba(8, 15, 30, 0.45), 0 2px 16px rgba(8, 15, 30, 0.5); }
 .hero__find { grid-row: 4; grid-column: 1 / -1; justify-self: center; width: min(100%, 1120px); }
 @media (min-width: 900px) { .hero__find { grid-row: 3; } }
