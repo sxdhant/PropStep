@@ -778,8 +778,8 @@ html:not(.html-nav-open) body:has([data-hero-dark]) .site-header.is-glass:not(.i
   background: var(--navy);
   color: #fff;
 }
-/* Phones: end the hero above the fixed quick-contact bar */
-@media (max-width: 899px) { .hero__stage { min-height: calc(100svh - 20px - 72px - env(safe-area-inset-bottom)); } }
+/* Phones used to end the hero above the fixed quick-contact bar; the bar now hides itself while the hero is
+   in view instead (see .action-bar's inHero check), so the hero fills the full svh here, same as the base rule. */
 @media (min-width: 900px) { .hero__stage { min-height: clamp(640px, calc(100svh - 28px), 1000px); } }
 .hero__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
 .hero--immersive .hero__parallax { inset: -6% 0; }
