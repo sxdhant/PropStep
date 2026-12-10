@@ -476,19 +476,21 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
   return (
     <div ref={ref} className={`fab${open ? " is-open" : ""}`}>
       <div className="fab__items" id="fab-items" role="menu" aria-label="Contact us">
-        <Link className="fab__item fab__item--enquiry" href="/contact-us/#enquiry" role="menuitem" tabIndex={open ? 0 : -1} onClick={close}>
+        {/* No tabIndex gating: desktop's closed state already excludes these from tab order via visibility:hidden
+            (CSS), and the phone's always-visible bar needs them tabbable even though `open` never becomes true there. */}
+        <Link className="fab__item fab__item--enquiry" href="/contact-us/#enquiry" role="menuitem" onClick={close}>
           <span className="fab__label">Enquiry</span>
           <span className="fab__icon">
             <Icon name="mail" />
           </span>
         </Link>
-        <a className="fab__item fab__item--wa" href={wa} target="_blank" rel="noopener" role="menuitem" tabIndex={open ? 0 : -1} onClick={close}>
+        <a className="fab__item fab__item--wa" href={wa} target="_blank" rel="noopener" role="menuitem" onClick={close}>
           <span className="fab__label">WhatsApp</span>
           <span className="fab__icon">
             <WhatsAppIcon />
           </span>
         </a>
-        <a className="fab__item fab__item--call" href={`tel:${phoneHref}`} role="menuitem" tabIndex={open ? 0 : -1} onClick={close}>
+        <a className="fab__item fab__item--call" href={`tel:${phoneHref}`} role="menuitem" onClick={close}>
           <span className="fab__label">Call</span>
           <span className="fab__icon">
             <Icon name="phone" />
