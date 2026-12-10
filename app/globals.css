@@ -938,6 +938,30 @@ html[data-theme="night"] .hero__night { opacity: 1; }
   .zone-map__label { font-size: 30px; font-weight: 600; }
   .zone-map__label--central { font-size: 22px; } /* fits the smaller Central zone */
 }
+/* Phones: the inline map strip beside the tagline is replaced by the Zone field's popup (.zone-map-modal, below) */
+@media (max-width: 899px) { .hero__map { display: none; } }
+
+/* The phone's zone-picker popup, opened by tapping the Zone field: the same ZoneMap, full (not strip) layout,
+   sized well under the screen so it reads as a quick picker rather than a full-screen takeover. */
+.zone-map-modal {
+  width: min(90vw, 340px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.zone-map-modal::backdrop { background: rgba(10, 20, 40, 0.55); backdrop-filter: blur(3px); }
+body:has(.zone-map-modal[open]) { overflow: hidden; }
+.zone-map-modal .wa-modal__x { position: absolute; top: -16px; right: -16px; background: var(--surface); box-shadow: var(--sh-2); z-index: 1; }
+/* Override the strip layout above (that's for the now-hidden inline map): the popup gets the spacious default
+   layout instead, with the map itself capped to roughly 30% of the screen's height. */
+.zone-map-modal .zone-map { display: block; width: 100%; padding: 14px 16px 10px; }
+.zone-map-modal .zone-map__svg { width: auto; height: 30vh; max-width: 100%; margin-inline: auto; }
+.zone-map-modal .zone-map__head,
+.zone-map-modal .zone-map__credit { text-align: left; }
+.zone-map-modal .zone-map__count { position: static; margin: 6px 0 2px; }
 
 /* Entrance: the camera pulls back */
 .js .hero--immersive .hero__zoom { transform: scale(1.08); transition: transform 2400ms var(--ease-out) 100ms; }

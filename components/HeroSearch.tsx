@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Dropdown, { type DropdownOption } from "./Dropdown";
 import Icon from "./Icon";
 import ZoneMap from "./ZoneMap";
@@ -26,6 +26,18 @@ export default function HeroSearch({ zones, areas, counts }: Props) {
   const [location, setLocation] = useState("");
   const [type, setType] = useState("");
   const [price, setPrice] = useState("");
+  // On the phone the Zone field opens this popup map instead of its dropdown menu (the map beside the
+  // tagline is hidden there too, in CSS): see the onClickCapture below the Zone field.
+  const [mapOpen, setMapOpen] = useState(false);
+  const mapDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = mapDialog.current;
+    if (mapOpen && d && !d.open) d.showModal();
+  }, [mapOpen]);
+  const closeMap = () => {
+    mapDialog.current?.close();
+    setMapOpen(false);
+  };
 
   const chooseZone = (z: string) => {
     setZone(z);
@@ -62,9 +74,26 @@ export default function HeroSearch({ zones, areas, counts }: Props) {
       </div>
       {/* First in, as the photo settles, so the search is there at first sight */}
       <div className="hero__find" data-reveal="" style={{ "--delay": "120ms" } as CSSProperties}>
-        <form className="hero-search" action="/properties/" method="get" role="search" aria-label="Property search" onSubmit={submit}>
+        <form
+          className="hero-search"
+          action="/properties/"
+          method="get"
+          role="search"
+          aria-label="Property search"
+          onSubmit={submit}
+          // Below 900px (CSS), tapping the Zone field opens the zone map popup instead of its own dropdown menu —
+          // caught here, before the dropdown button's own click handler, so the grid/CSS around the fields
+          // (dividers, menu alignment, all keyed to each field's position) stays exactly as it was.
+          onClickCapture={(e) => {
+            if (window.innerWidth >= 900) return;
+            if (!(e.target as Element).closest(".hero-search__zone")) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setMapOpen(true);
+          }}
+        >
           <Dropdown
-            className="dd--field"
+            className="dd--field hero-search__zone"
             label="Zone"
             icon="compass"
             value={zone}
@@ -83,6 +112,26 @@ export default function HeroSearch({ zones, areas, counts }: Props) {
           </button>
         </form>
       </div>
+      <dialog
+        ref={mapDialog}
+        className="zone-map-modal"
+        aria-label="Choose a Bengaluru zone"
+        onClose={() => setMapOpen(false)}
+        onClick={(e) => e.target === mapDialog.current && closeMap()}
+      >
+        <button type="button" className="wa-modal__x" onClick={closeMap} aria-label="Close">
+          ×
+        </button>
+        <ZoneMap
+          zones={zones}
+          value={zone}
+          onChange={(z) => {
+            chooseZone(z);
+            closeMap();
+          }}
+          counts={counts}
+        />
+      </dialog>
     </>
   );
 }
