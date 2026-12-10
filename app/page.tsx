@@ -102,7 +102,7 @@ export default async function Home() {
                 </SplitLetters>
               </h1>
               <p className="hero__lead" data-reveal="" style={{ "--delay": "420ms" } as CSSProperties}>
-                Verified properties from across the market, and an advisor beside you from first shortlist to the keys at a better address.
+                Verified properties from across the market, with an advisor by your side from the first shortlist to the keys to your better address.
               </p>
             </div>
             <HeroSearch zones={ZONES} areas={areas} counts={counts} />
