@@ -24,9 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // One villa by day and at night from the same camera (public/hero): aligned so the two frames overlay exactly, graded
 // to read as photographs, and given more sky above the roof (the same extension on both). The theme switch
-// crossfades between them.
+// crossfades between them. On phones (CSS, below 900px) a looping video plays instead of either photo.
 const HERO = { day: "/hero/villa-day", night: "/hero/villa-night" };
 const HERO_ALT = "A two-storey modern villa with timber screens, floor-to-ceiling glass and a long pool on a lawn";
+const HERO_VIDEO = "/hero/villa-mobile.mp4";
 
 function HeroPhoto({ src, alt, priority }: { src: string; alt: string; priority: boolean }) {
   return (
@@ -86,6 +87,8 @@ export default async function Home() {
                 <div className="hero__night" aria-hidden="true">
                   <HeroPhoto src={HERO.night} alt="" priority={false} />
                 </div>
+                {/* eslint-disable-next-line jsx-a11y/media-has-caption -- decorative background, aria-hidden */}
+                <video className="hero__video" src={HERO_VIDEO} autoPlay loop muted playsInline aria-hidden="true" />
                 <div className="hero__tint" aria-hidden="true" />
               </div>
             </div>

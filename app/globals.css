@@ -790,6 +790,12 @@ html:not(.html-nav-open) body:has([data-hero-dark]) .site-header.is-glass:not(.i
 /* Night: the same frame after dark, faded in over the day photo by the theme switch */
 .hero__night { position: absolute; inset: 0; opacity: 0; transition: opacity 1600ms var(--ease-in-out); }
 html[data-theme="night"] .hero__night { opacity: 1; }
+/* Phones play a looping video instead of either photo */
+.hero__video { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+@media (max-width: 899px) {
+  .hero__zoom > .hero__photo, .hero__night { display: none; }
+  .hero__video { display: block; }
+}
 /* Deepens the sky under the white nav and the tagline (most at the top left, where the copy sits, over the pale
    roof edge), without touching the lit house */
 .hero__tint {
