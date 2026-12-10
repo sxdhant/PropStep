@@ -531,6 +531,7 @@ em, h1 em, h2 em, .display em {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  padding-block: 8px;
   text-decoration: none;
   color: var(--ink);
   margin-right: auto;
