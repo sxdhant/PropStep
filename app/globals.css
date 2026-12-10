@@ -532,6 +532,7 @@ em, h1 em, h2 em, .display em {
   align-items: center;
   gap: 10px;
   padding-block: 8px;
+  padding-left: 12px;
   text-decoration: none;
   color: var(--ink);
   margin-right: auto;
