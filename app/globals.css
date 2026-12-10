@@ -962,6 +962,22 @@ body:has(.zone-map-modal[open]) { overflow: hidden; }
 .zone-map-modal .zone-map__head,
 .zone-map-modal .zone-map__credit { text-align: left; }
 .zone-map-modal .zone-map__count { position: static; margin: 6px 0 2px; }
+/* Confirm button, shown once a zone is picked: closes the popup and keeps the choice. */
+.zone-map-modal__confirm {
+  position: absolute;
+  right: -16px;
+  bottom: -16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--orange-600);
+  color: #fff;
+  box-shadow: var(--sh-2);
+  z-index: 1;
+}
 
 /* Entrance: the camera pulls back */
 .js .hero--immersive .hero__zoom { transform: scale(1.08); transition: transform 2400ms var(--ease-out) 100ms; }

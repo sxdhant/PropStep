@@ -122,15 +122,12 @@ export default function HeroSearch({ zones, areas, counts }: Props) {
         <button type="button" className="wa-modal__x" onClick={closeMap} aria-label="Close">
           ×
         </button>
-        <ZoneMap
-          zones={zones}
-          value={zone}
-          onChange={(z) => {
-            chooseZone(z);
-            closeMap();
-          }}
-          counts={counts}
-        />
+        <ZoneMap zones={zones} value={zone} onChange={chooseZone} counts={counts} />
+        {zone && (
+          <button type="button" className="zone-map-modal__confirm" onClick={closeMap} aria-label="Confirm zone">
+            <Icon name="chevron-right" className="icon--sm" />
+          </button>
+        )}
       </dialog>
     </>
   );
