@@ -537,8 +537,8 @@ em, h1 em, h2 em, .display em {
   flex: none;
 }
 .brand { color: var(--navy); line-height: 0; transition: color var(--d-2) var(--ease-out); }
-.brand__logo { display: block; width: auto; height: 28px; overflow: visible; }
-@media (min-width: 900px) { .brand__logo { height: 29px; } }
+.brand__logo { display: block; width: auto; height: 22px; overflow: visible; }
+@media (min-width: 900px) { .brand__logo { height: 24px; } }
 .brand__mark { display: block; width: auto; height: 34px; }
 .brand:focus-visible { outline-offset: 6px; }
 /* The links live in the menu button at every width (the old 1100px+ inline row is switched off) */

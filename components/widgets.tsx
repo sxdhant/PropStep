@@ -456,7 +456,8 @@ export function SortableTable({ columns, rows, caption }: { columns: Column[]; r
 /* ============================================================ Quick contact: a sticky bar on the phone, a floating "+" toggle on desktop */
 /** `byListing`: on a property page it calls that listing's advisor (slug -> their phone and WhatsApp link) */
 export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa: string; byListing?: Record<string, { phoneHref: string; wa: string }> }) {
-  const [hide, setHide] = useState(false);
+  const [nearFooter, setNearFooter] = useState(false);
+  const [inHero, setInHero] = useState(false);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const own = byListing?.[usePathname().replace(/^\/properties\/|\/$/g, "")];
@@ -466,10 +467,20 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
   useEffect(() => {
     const footer = document.querySelector(".site-footer");
     if (!footer || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver((entries) => setHide(entries[0].isIntersecting), { threshold: 0.05 });
+    const io = new IntersectionObserver((entries) => setNearFooter(entries[0].isIntersecting), { threshold: 0.05 });
     io.observe(footer);
     return () => io.disconnect();
   }, []);
+  // On pages with a hero (currently just the home page), the bar also hides over it and reappears once
+  // it's scrolled past, so it isn't sitting on top of the hero photo/copy.
+  useEffect(() => {
+    const hero = document.querySelector(".hero");
+    if (!hero || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) => setInHero(entry.isIntersecting), { threshold: 0 });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
+  const barHidden = nearFooter || inHero;
   // The desktop toggle's own open/close state
   useEffect(() => {
     if (!open) return;
@@ -485,7 +496,7 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
   const close = () => setOpen(false);
   return (
     <>
-      <nav className={`action-bar${hide ? " is-hidden" : ""}`} aria-label="Quick contact">
+      <nav className={`action-bar${barHidden ? " is-hidden" : ""}`} aria-label="Quick contact">
         <a className="call" href={`tel:${phoneHref}`}>
           <Icon name="phone" className="icon--sm" /> Call
         </a>
