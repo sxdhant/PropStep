@@ -5,11 +5,16 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import Dropdown, { type DropdownOption } from "./Dropdown";
 import Icon from "./Icon";
 import ZoneMap from "./ZoneMap";
+import { EmbossedSearch } from "./ui/embossed-search";
+import { matchesKeywords } from "@/lib/keywords";
+import { listingPath } from "@/lib/format";
+import { photoUrl } from "@/lib/img";
+import type { Listing } from "@/lib/types";
 import { BUDGETS, PROPERTY_TYPES } from "@/lib/budgets";
 
 /** A Bengaluru area to search by, and the zones it falls in */
 type Area = { name: string; zones: string[] };
-type Props = { zones: string[]; areas: Area[]; counts: Record<string, number> };
+type Props = { zones: string[]; areas: Area[]; counts: Record<string, number>; listings: Listing[] };
 
 const TYPE_OPTIONS: DropdownOption[] = [{ value: "", label: "All types" }, ...PROPERTY_TYPES.map((t) => ({ value: t, label: t }))];
 const PRICE_OPTIONS: DropdownOption[] = BUDGETS.map(([value, label]) => ({ value, label: value ? label : "Any price" }));
@@ -20,12 +25,30 @@ const inZone = (a: Area, zone: string) => !zone || a.zones.includes(zone);
  * which opens /properties/ filtered by them. With it, the Bengaluru zone map beside the tagline, which shares the Zone:
  * tap a zone there to choose it here, and the zone chosen here shows on the map. (Two grid items of .hero__content.)
  */
-export default function HeroSearch({ zones, areas, counts }: Props) {
+export default function HeroSearch({ zones, areas, counts, listings }: Props) {
   const router = useRouter();
   const [zone, setZone] = useState("");
   const [location, setLocation] = useState("");
   const [type, setType] = useState("");
   const [price, setPrice] = useState("");
+  // The keyword search: while it is open the other fields step aside and matching homes list below
+  const [kwOpen, setKwOpen] = useState(false);
+  const [kw, setKw] = useState("");
+  // `searching` outlasts `kwOpen` by the close animation, so the card keeps its layout while the bar shrinks back
+  const [searching, setSearching] = useState(false);
+  const [shownKw, setShownKw] = useState("");
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const setKwOpenChange = (open: boolean) => {
+    clearTimeout(closeTimer.current);
+    setKwOpen(open);
+    if (open) setSearching(true);
+    else closeTimer.current = setTimeout(() => setSearching(false), 440);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  const typed = kw.trim();
+  const showPanel = kwOpen && !!typed;
+  if (typed && typed !== shownKw) setShownKw(typed); // the results stay up while the panel folds away
+  const found = shownKw ? listings.filter((l) => matchesKeywords(l, shownKw)) : [];
   // On the phone the Zone field opens this popup map instead of its dropdown menu (the map beside the
   // tagline is hidden there too, in CSS): see the onClickCapture below the Zone field.
   const [mapOpen, setMapOpen] = useState(false);
@@ -74,6 +97,16 @@ export default function HeroSearch({ zones, areas, counts }: Props) {
       </div>
       {/* First in, as the photo settles, so the search is there at first sight */}
       <div className="hero__find" data-reveal="" style={{ "--delay": "120ms" } as CSSProperties}>
+        <div className={`hero-search-card${searching ? " is-searching" : ""}`}>
+        <section className="hero-search-card__kw">
+          <EmbossedSearch
+            label="Search by project, developer or locality"
+            placeholder="Search project, developer or locality"
+            onSearch={(q) => router.push(`/properties/?q=${encodeURIComponent(q)}`)}
+            onOpenChange={setKwOpenChange}
+            onQueryChange={setKw}
+          />
+        </section>
         <form
           className="hero-search"
           action="/properties/"
@@ -111,6 +144,40 @@ export default function HeroSearch({ zones, areas, counts }: Props) {
             <span>Search</span>
           </button>
         </form>
+        <div className={`hero-search-card__panel${showPanel ? " is-open" : ""}`} aria-hidden={!showPanel}>
+          <div className="hero-search-card__results" aria-live="polite">
+            {found.length ? (
+              <>
+                <ul>
+                  {found.slice(0, 5).map((l) => (
+                    <li key={l.slug}>
+                      <a href={listingPath(l)}>
+                        {l.images[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="hero-search-card__thumb" src={photoUrl(l.images[0].id, 240, [4, 3], 65)} alt="" loading="lazy" width={96} height={72} />
+                        ) : (
+                          <span className="hero-search-card__thumb" aria-hidden="true" />
+                        )}
+                        <b>{l.project ?? l.title}</b>
+                        <span>
+                          {l.locality}
+                          {l.developer ? ` · ${l.developer}` : ""}
+                        </span>
+                        <em>{l.price_label}</em>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a className="hero-search-card__all" href={`/properties/?q=${encodeURIComponent(shownKw)}`}>
+                  See all {found.length} {found.length === 1 ? "match" : "matches"}
+                </a>
+              </>
+            ) : (
+              <p>No homes match “{shownKw}” yet. Try a locality or developer name.</p>
+            )}
+          </div>
+        </div>
+        </div>
       </div>
       <dialog
         ref={mapDialog}

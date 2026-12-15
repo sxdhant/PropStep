@@ -1006,9 +1006,11 @@ body:has(.zone-map-modal[open]) { overflow: hidden; }
 
 /* Search card: Zone, Location, Property type, Price range and Search on a white card (the same after dark),
    centred over the photo so it reads at first sight */
-.hero-search {
+/* The card is the grid: the keyword search, then (the form's children, via display: contents) the four fields and Search */
+.hero-search { display: contents; }
+.hero-search-card {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
   align-items: center;
   column-gap: 8px;
   padding: 8px;
@@ -1019,7 +1021,7 @@ body:has(.zone-map-modal[open]) { overflow: hidden; }
   box-shadow: 0 28px 64px -24px rgba(6, 12, 24, 0.62), 0 8px 20px -10px rgba(6, 12, 24, 0.4);
 }
 /* After dark the card and its menus keep their day colours: the day values of the tokens they use */
-html[data-theme="night"] .hero-search {
+html[data-theme="night"] .hero-search-card {
   color-scheme: light;
   --paper-3: #f2f5fa;
   --surface: #fff;
@@ -1066,7 +1068,8 @@ html[data-theme="night"] .hero-search {
 .hero-search__go:focus-visible, .prop-search__go:focus-visible { outline: 2px solid var(--blue-700); outline-offset: 3px; }
 /* Tablets and phones: two to a row (Zone and Location, then Property type and Price range), then Search */
 @media (max-width: 899px) {
-  .hero-search { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px; }
+  .hero-search-card { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px; }
+  .hero-search-card__kw { grid-column: 1 / -1; }
   .hero-search > .dd:nth-of-type(-n + 2)::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px; background: var(--line); }
   .hero-search > .dd:nth-of-type(3)::before { display: none; }
   .hero-search__go { grid-column: 1 / -1; height: 52px; margin-top: 6px; }
@@ -2728,11 +2731,14 @@ body:has([data-no-footer-cta]) .footer-grid { padding-top: 0; }
 /* Floating "+" quick-contact button */
 .fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: var(--z-header); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
 .html-nav-open .fab { display: none; }
+.fab { pointer-events: none; }
+.fab__toggle { pointer-events: auto; }
 .fab__toggle { display: grid; place-items: center; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--c-primary); color: #fff; box-shadow: 0 14px 30px -10px rgba(15, 36, 70, 0.55), 0 3px 8px rgba(15, 36, 70, 0.2); cursor: pointer; touch-action: manipulation; transition: background var(--d-2), transform var(--d-2); }
 .fab__toggle:hover { background: var(--blue-900); }
 .fab__toggle svg { transition: transform 320ms var(--ease-out); }
 .fab.is-open .fab__toggle svg { transform: rotate(135deg); }
-.fab__items { display: grid; gap: 12px; justify-items: end; }
+.fab__items { display: grid; gap: 12px; justify-items: end; pointer-events: none; }
+.fab__item { pointer-events: auto; }
 .fab__item { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; opacity: 0; visibility: hidden; transform: translateY(14px) scale(0.9); transform-origin: bottom right; transition: opacity 160ms var(--ease-in), transform 160ms var(--ease-in), visibility 0s linear 160ms; }
 .fab.is-open .fab__item { opacity: 1; visibility: visible; transform: none; transition: opacity 220ms var(--ease-out), transform 300ms var(--ease-out), visibility 0s; }
 .fab.is-open .fab__item--call { transition-delay: 0ms; }
@@ -3761,3 +3767,126 @@ html[data-theme="night"] {
   .pd-filters { flex-direction: column; align-items: stretch; }
   .pd-filters__sort { flex-wrap: wrap; }
 }
+
+/* Embossed keyword search: first on the row, a 50px round button. Opened, it widens over the whole row (it floats over the
+   card, so the fields fade out underneath without the layout moving) and the matching homes unfold below it. */
+.hero-search-card { position: relative; }
+.hero-search-card__kw { display: flex; align-items: center; min-width: 0; width: 50px; height: 50px; }
+.hero-search-card__kw .emb-search {
+  --diameter: 50px; --base: #e6ecf5; --ink: #0e1726;
+  --duration: 440ms; --morph: cubic-bezier(0.65, 0, 0.35, 1);
+  position: absolute; left: 8px; top: 12px; z-index: 2;
+  width: 50px; font-size: 16px;
+  transition: clip-path var(--duration) var(--morph), width var(--duration) var(--morph);
+}
+.hero-search-card__kw .emb-search[data-open="true"] { width: calc(100% - 16px); }
+/* More air around the magnifier */
+.hero-search-card__kw .emb-search__trigger svg { width: 21px; height: 21px; stroke-width: 2.4; }
+/* The other fields fade away and back (they keep their place) */
+.hero-search > :not(input) { transition: opacity 260ms ease 140ms, visibility 0s linear 0s; }
+.hero-search-card.is-searching .hero-search > :not(input) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 140ms ease, visibility 0s linear 140ms; }
+/* The results panel folds open and shut */
+.hero-search-card__panel { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 440ms cubic-bezier(0.65, 0, 0.35, 1); }
+.hero-search-card__panel.is-open { grid-template-rows: 1fr; }
+.hero-search-card__results { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 200ms ease; }
+.hero-search-card__panel.is-open .hero-search-card__results { opacity: 1; transition: opacity 300ms ease 160ms; }
+.hero-search-card__results > :first-child { margin-top: 10px; }
+.hero-search-card__results ul { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+.hero-search-card__results li a {
+  display: grid; grid-template-columns: 96px 1fr auto; gap: 2px 14px; align-items: center;
+  padding: 8px 12px; border-radius: var(--r-md); color: var(--ink); text-decoration: none;
+}
+.hero-search-card__results li a:hover { background: var(--blue-50); }
+.hero-search-card__results li b { font-weight: 700; }
+.hero-search-card__thumb { grid-column: 1; grid-row: 1 / span 2; width: 96px; height: 72px; border-radius: var(--r-md); object-fit: cover; background: var(--paper-3, #eef1f6); display: block; }
+.hero-search-card__results li b, .hero-search-card__results li span:not(.hero-search-card__thumb) { grid-column: 2; }
+.hero-search-card__results li span:not(.hero-search-card__thumb) { color: var(--ink-3); font-size: 0.875rem; }
+.hero-search-card__results li em { grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-weight: 700; color: var(--blue-700); }
+.hero-search-card__all { display: block; padding: 10px 12px; font-weight: 700; color: var(--blue-700); text-decoration: none; }
+.hero-search-card__results p { margin: 0; padding: 12px; color: var(--ink-3); }
+@media (max-width: 899px) {
+  /* Phones: the bar has a row to itself, above the fields */
+  .hero-search-card__kw { grid-column: 1 / -1; }
+  .hero-search-card__kw .emb-search { left: 6px; top: 6px; }
+  .hero-search-card__kw .emb-search[data-open="true"] { width: calc(100% - 12px); }
+  .hero-search-card.is-searching .hero-search > :not(input) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-search-card__panel, .hero-search-card__results, .hero-search > :not(input) { transition: none !important; }
+}
+/* The ✕ shows and hides at once (the stock version fades it in after a 95ms wait) */
+.hero-search-card__kw .emb-search__close { transition: transform var(--duration) var(--morph), opacity 90ms ease-out; }
+.hero-search-card__kw .emb-search[data-open="true"] :is(.emb-search__input, .emb-search__close) { transition: transform var(--duration) var(--morph), opacity 120ms ease-out; }
+.hero-search-card__kw .emb-search button.emb-search__close { transform: none; }
+
+/* Properties: one long search bar with a Filters button on its right; the six filters fold open beneath it */
+.prop-bar { display: flex; gap: 10px; align-items: center; padding-block: 4px; }
+.prop-bar__field {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 20px;
+  border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink-3);
+  box-shadow: inset 0 2px 3px rgba(83, 75, 61, 0.1);
+  transition: border-color var(--d-2), box-shadow var(--d-2);
+}
+.prop-bar__field:focus-within { border-color: var(--blue-700); box-shadow: 0 0 0 3px rgba(27, 63, 122, 0.14); }
+.prop-bar__field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1rem; color: var(--ink); }
+.prop-bar__field input::placeholder { color: var(--ink-3); }
+.prop-bar__filter {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 54px; padding: 0 22px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink);
+  font-weight: 700; font-size: 0.9375rem; cursor: pointer; transition: border-color var(--d-2), background var(--d-2);
+}
+.prop-bar__filter:hover, .prop-bar__filter.is-open { border-color: var(--blue-700); background: var(--blue-50); }
+.prop-bar__filter:focus-visible { outline: 2px solid var(--blue-700); outline-offset: 3px; }
+.prop-bar__count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--orange-500); color: var(--navy); font-size: 0.75rem; }
+.prop-filters { display: none; }
+.prop-filters.is-open { display: block; padding-top: 8px; animation: prop-filters-in 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes prop-filters-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .prop-bar__filter span:not(.icon) { display: none; } .prop-bar__filter { padding: 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .prop-filters.is-open { animation: none; } }
+.prop-bar { position: relative; }
+.prop-bar__form { flex: 1 1 auto; min-width: 0; position: relative; }
+.prop-bar__form .prop-bar__field { width: 100%; }
+.prop-bar__suggest {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 8px); max-height: 70vh; overflow: auto;
+  padding: 6px 8px 8px; border-radius: var(--r-lg); background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: 0 24px 48px -20px rgba(6, 12, 24, 0.4);
+  opacity: 1; animation: prop-filters-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.prop-bar__suggest ul { border-top: 0; padding-top: 0; }
+.prop-bar__suggest .hero-search-card__all { width: 100%; border: 0; background: none; text-align: left; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Liquid glass: the Properties search bar, Filters button and result panel are frosted, with a soft colour field behind them */
+.filter-bar--search {
+  background:
+    radial-gradient(420px 160px at 12% 20%, rgba(255, 138, 40, 0.28), transparent 70%),
+    radial-gradient(520px 200px at 62% 90%, rgba(46, 104, 196, 0.26), transparent 70%),
+    radial-gradient(380px 160px at 92% 10%, rgba(120, 190, 255, 0.28), transparent 70%),
+    var(--paper-3);
+}
+.prop-bar__field, .prop-bar__filter, .prop-bar__suggest {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28));
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(27, 63, 122, 0.12),
+    inset 0 0 18px rgba(255, 255, 255, 0.35),
+    0 10px 30px -12px rgba(15, 36, 70, 0.35);
+}
+.prop-bar__field { position: relative; overflow: hidden; }
+/* the curved highlight of a glass pill */
+.prop-bar__field::before, .prop-bar__filter::before {
+  content: ""; position: absolute; inset: 1px 14px auto 14px; height: 46%; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0));
+}
+.prop-bar__filter { position: relative; overflow: hidden; }
+.prop-bar__filter > *, .prop-bar__field > * { position: relative; }
+.prop-bar__field:focus-within { border-color: rgba(255, 255, 255, 0.95); box-shadow: inset 0 1.5px 0 #fff, 0 0 0 3px rgba(27, 63, 122, 0.22), 0 14px 34px -12px rgba(15, 36, 70, 0.45); }
+.prop-bar__filter:hover, .prop-bar__filter.is-open { background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4)); border-color: rgba(255, 255, 255, 0.9); }
+.prop-bar__suggest { background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.76)); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); }
+.prop-filters .prop-search { background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.3)); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), 0 10px 30px -12px rgba(15, 36, 70, 0.3); }
+@supports not (backdrop-filter: blur(1px)) { .prop-bar__field, .prop-bar__filter, .prop-bar__suggest { background: rgba(255, 255, 255, 0.9); } }
+
+/* No band behind the Properties search bar: it floats on the page */
+.filter-bar--search { background: transparent; border-block: 0; padding-block: 0; overflow-x: visible; }

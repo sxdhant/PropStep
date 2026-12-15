@@ -52,7 +52,7 @@ export type Project = {
 export type Listing = {
   slug: string;
   title: string;
-  intent: "buy" | "rent";
+  intent: "buy" | "rent" | "resale";
   type: string;
   /** The project's card details: who builds it, what it is called, the BHK sizes on offer, how many homes, and the size range */
   developer?: string;

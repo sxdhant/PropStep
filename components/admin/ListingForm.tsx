@@ -16,7 +16,7 @@ type AmenityRow = { icon: string; label: string };
 type UnitRow = { label: string; area: string; price: string; manual: boolean; floorplan: string };
 const blankUnit: UnitRow = { label: "", area: "", price: "", manual: false, floorplan: "" };
 type State = {
-  slug: string; title: string; type: string; developer: string; project: string; advisorKey: string;
+  slug: string; title: string; type: string; intent: string; developer: string; project: string; advisorKey: string;
   developerLogo: string;
   city: string; locality: string; localitySlug: string; status: "DRAFT" | "PUBLISHED";
   hotSelling: boolean; handpicked: boolean;
@@ -28,7 +28,7 @@ type State = {
 };
 
 const blank: State = {
-  slug: "", title: "", type: "Apartment", developer: "", developerLogo: "", project: "", advisorKey: "", city: "Bengaluru", locality: "", localitySlug: "", status: "DRAFT",
+  slug: "", title: "", type: "Apartment", intent: "buy", developer: "", developerLogo: "", project: "", advisorKey: "", city: "Bengaluru", locality: "", localitySlug: "", status: "DRAFT",
   hotSelling: false, handpicked: false,
   pricePerSqft: "", priceTouched: false, labelTouched: false, mapUrl: "", latitude: "", longitude: "",
   price: "", priceLabel: "", units: "", totalArea: "", towers: "", structure: "", areaMin: "", areaMax: "", configs: "",
@@ -108,7 +108,7 @@ function buildBody(f: State, status: State["status"], lenient = false) {
   const connectivity = placeList.length ? placeList.map((r) => ({ icon: r.icon, place: r.place.trim(), time: r.time.trim() })) : undefined;
 
   const body = {
-    slug: f.slug, title: f.title, type: f.type, intent: "buy", developer: f.developer, developerLogo: f.developerLogo || undefined, project: f.project, advisorKey: f.advisorKey,
+    slug: f.slug, title: f.title, type: f.type, intent: f.intent, developer: f.developer, developerLogo: f.developerLogo || undefined, project: f.project, advisorKey: f.advisorKey,
     city: f.city, locality: f.locality, localitySlug: f.localitySlug, status,
     hotSelling: f.hotSelling, handpicked: f.handpicked,
     pricePerSqft: num(f.pricePerSqft) ? Math.round(Number(f.pricePerSqft)) : undefined, mapUrl: f.mapUrl.trim() || undefined,
@@ -177,7 +177,7 @@ export default function ListingForm({ id }: { id?: string }) {
     if (!l) return;
     const s = (k: string) => String(l[k] ?? "");
     const loaded: State = {
-      slug: s("slug"), title: s("title"), type: canonicalType(s("type")), developer: s("developer"), developerLogo: s("developerLogo"), project: s("project"), advisorKey: s("advisorKey"),
+      slug: s("slug"), title: s("title"), type: canonicalType(s("type")), intent: s("intent") || "buy", developer: s("developer"), developerLogo: s("developerLogo"), project: s("project"), advisorKey: s("advisorKey"),
       city: s("city"), locality: s("locality"), localitySlug: s("localitySlug"), status: l.status as State["status"],
       hotSelling: l.hotSelling === true, handpicked: l.handpicked === true,
       pricePerSqft: s("pricePerSqft"), mapUrl: s("mapUrl"), latitude: s("latitude"), longitude: s("longitude"),
@@ -417,7 +417,7 @@ export default function ListingForm({ id }: { id?: string }) {
             ← All listings
           </a>
           {idRef.current && f.status === "PUBLISHED" ? (
-            <a className="a-btn" href={`/properties/${f.slug}/`} target="_blank" rel="noopener">
+            <a className="a-btn" href={`/${f.intent === "resale" ? "resale" : "properties"}/${f.slug}/`} target="_blank" rel="noopener">
               View on website ↗
             </a>
           ) : null}
@@ -465,6 +465,9 @@ export default function ListingForm({ id }: { id?: string }) {
             </div>
           </Field>
           <Field label="Project name (large heading)" name="project" error={err("project")} hint="Falls back to the title if empty"><input {...bind("project")} /></Field>
+          <Field label="Listing category" name="intent" error={err("intent")} hint="Resale listings appear on the Resale page, not in New projects">
+            <Select label="Listing category" value={f.intent} onChange={(v) => set("intent", v)} options={[["buy", "New project"], ["resale", "Resale"]]} />
+          </Field>
           <Field label="Property type *" name="type" error={err("type")}>
             <Select label="Type" value={f.type} onChange={(v) => set("type", v)} options={[...PROPERTY_TYPES, ...(f.type && !PROPERTY_TYPES.includes(f.type) ? [f.type] : [])].map((t) => [t, t] as [string, string])} />
           </Field>

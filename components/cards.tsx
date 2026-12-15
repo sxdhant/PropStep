@@ -4,7 +4,7 @@ import Icon, { type IconName } from "./Icon";
 import { Photo } from "./primitives";
 import { PerspectiveFlipCard } from "./ui/card-14";
 import { BADGE_TONE_CLASS, resolveBadges } from "@/lib/budgets";
-import { inrGroup } from "@/lib/format";
+import { inrGroup, listingPath } from "@/lib/format";
 import { articleDate, type Article } from "@/lib/articles";
 import type { Listing, Locality } from "@/lib/types";
 
@@ -79,7 +79,7 @@ export function ListingCard({ l, reveal = true, hidden, className, eager = false
             <h3 className="l-card__title">
               {/* The whole card is clickable via this link's ::after, stretched over the card by CSS — keeps the
                   card's anchor text to just the title, instead of running into the price and facts below. */}
-              <Link className="l-card__title-link" href={`/properties/${l.slug}/`}>
+              <Link className="l-card__title-link" href={listingPath(l)}>
                 {l.project ?? l.title}
               </Link>
             </h3>

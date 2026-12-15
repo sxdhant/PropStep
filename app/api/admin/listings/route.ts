@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   };
   const [total, rows] = await Promise.all([
     db.listing.count({ where }),
-    db.listing.findMany({ where, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25, select: { id: true, slug: true, title: true, locality: true, price: true, priceLabel: true, status: true, updatedAt: true } }),
+    db.listing.findMany({ where, orderBy: { updatedAt: "desc" }, skip: (page - 1) * 25, take: 25, select: { id: true, slug: true, title: true, locality: true, price: true, priceLabel: true, intent: true, status: true, updatedAt: true } }),
   ]);
   return ok(plain({ total, page, pages: Math.max(1, Math.ceil(total / 25)), items: rows }));
 }

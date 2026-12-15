@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Select from "./Select";
 import { api, fmtDate, Pager, Pill, Problems, useLoad } from "./ui";
 
-type Row = { id: string; slug: string; title: string; locality: string; priceLabel: string; status: "DRAFT" | "PUBLISHED"; updatedAt: string };
+type Row = { id: string; slug: string; intent: string; title: string; locality: string; priceLabel: string; status: "DRAFT" | "PUBLISHED"; updatedAt: string };
 
 export default function ListingsTable() {
   const [q, setQ] = useState("");
@@ -106,7 +106,7 @@ export default function ListingsTable() {
                 <td>{fmtDate(r.updatedAt)}</td>
                 <td className="num">
                   {r.status === "PUBLISHED" ? (
-                    <a className="a-btn sm" href={`/properties/${r.slug}/`} target="_blank" rel="noopener">
+                    <a className="a-btn sm" href={`/${r.intent === "resale" ? "resale" : "properties"}/${r.slug}/`} target="_blank" rel="noopener">
                       View
                     </a>
                   ) : null}{" "}

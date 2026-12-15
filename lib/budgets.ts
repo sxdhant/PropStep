@@ -9,7 +9,7 @@ export const BUDGETS = [
 ] as const;
 
 /** Listing types the property search filters by (the hero search and /properties/) */
-export const PROPERTY_TYPES = ["Apartment", "Independent House", "Villa", "Row House", "Villament", "Duplex", "Penthouse", "Studio Apartment", "Plot", "Farmland", "Office"];
+export const PROPERTY_TYPES = ["Apartment", "Independent House", "Villa", "Row House", "Villament", "Duplex", "Penthouse", "Studio Apartment", "Plot", "Farmland", "Office", "Shop", "Commercial Space"];
 
 /** A type as the list spells it, so listings saved with an older spelling ("Independent house") still match the filters */
 export const canonicalType = (t: string) => PROPERTY_TYPES.find((p) => p.toLowerCase() === t.trim().toLowerCase()) ?? t;
@@ -40,3 +40,12 @@ export const resolveBadges = (badge: string | null | undefined, defs: BadgeDef[]
 /** Badges saved under an earlier name keep working */
 const BADGE_RENAMED: Record<string, string> = { "Upcoming launch": "Launching soon" };
 export const badgeList = (b?: string | null) => (b ? b.split(",").map((s) => BADGE_RENAMED[s.trim()] ?? s.trim()).filter(Boolean) : []);
+
+/** The Resale page's groups: a plot, a commercial unit, or (everything else) a residential home */
+export type ResaleCategory = "residential" | "commercial" | "plots";
+export const resaleCategory = (type: string): ResaleCategory => {
+  const t = type.trim().toLowerCase();
+  if (t === "plot" || t === "farmland") return "plots";
+  if (["office", "shop", "commercial space", "warehouse", "showroom"].includes(t)) return "commercial";
+  return "residential";
+};

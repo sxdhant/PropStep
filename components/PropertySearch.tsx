@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "./Icon";
 import Dropdown from "./Dropdown";
+import { matchesKeywords } from "@/lib/keywords";
+import { listingPath } from "@/lib/format";
+import { photoUrl } from "@/lib/img";
 import { ListingCard } from "./cards";
 import UrlParams, { animateIn, writeQuery } from "./UrlParams";
 import { BUDGETS, PROPERTY_TYPES as TYPES } from "@/lib/budgets";
@@ -29,8 +32,8 @@ type Area = { name: string; zones: string[] };
 const inZone = (a: Area, zone: string) => !zone || a.zones.includes(zone);
 
 /** What's searched for ("" = any) */
-type Query = { city: string; zone: string; locality: string; type: string; bhk: string; budget: string };
-const blank = (city: string): Query => ({ city, zone: "", locality: "", type: "", bhk: "", budget: "" });
+type Query = { city: string; zone: string; locality: string; type: string; bhk: string; budget: string; text: string };
+const blank = (city: string): Query => ({ city, zone: "", locality: "", type: "", bhk: "", budget: "", text: "" });
 
 type Props = {
   listings: Listing[];
@@ -52,12 +55,15 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
   const [draft, setDraft] = useState<Query>(() => blank(defaultCity));
   const [sort, setSort] = useState("recommended");
   const [ready, setReady] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [textInput, setTextInput] = useState("");
   const lastWritten = useRef<string | null>(null);
   const firstRun = useRef(true);
   const gridRef = useRef<HTMLDivElement>(null);
 
   const areasOf = (q: Query) => (areas[q.city] ?? []).filter((a) => inZone(a, q.zone));
-  const activeCount = [query.zone, query.locality, query.type, query.bhk, query.budget].filter(Boolean).length;
+  const filterCount = [query.zone, query.locality, query.type, query.bhk, query.budget].filter(Boolean).length;
+  const activeCount = [query.zone, query.locality, query.type, query.bhk, query.budget, query.text].filter(Boolean).length;
 
   const onParams = useCallback(
     (p: URLSearchParams) => {
@@ -65,7 +71,9 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
       const city = cities.find((x) => x === p.get("city")) ?? cities[0];
       const zone = zones.find((x) => x === p.get("zone")) ?? "";
       // ?locality=…, or a locality name in ?q= (older links)
-      const loc = p.get("locality") || p.get("q") || "";
+      const qp = p.get("q") || "";
+      const isLoc = (areas[city] ?? []).some((a) => a.name === qp && inZone(a, zone));
+      const loc = p.get("locality") || (isLoc ? qp : "");
       const t = p.get("type") || "";
       const b = p.get("budget") || "";
       const q: Query = {
@@ -75,9 +83,11 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
         type: TYPES.includes(t) ? t : "",
         bhk: BHKS.some((o) => o.value === p.get("bhk")) ? (p.get("bhk") as string) : "",
         budget: BUDGETS.some(([v]) => v === b) ? b : "",
+        text: isLoc && !p.get("locality") ? "" : qp,
       };
       setQuery(q);
       setDraft(q);
+      setTextInput(q.text);
       setSort(SORTS.some(([v]) => v === p.get("sort")) ? (p.get("sort") as string) : "recommended");
       setReady(true);
     },
@@ -95,7 +105,8 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
     (!query.locality || l.locality === query.locality) &&
     (!query.type || l.type === query.type) &&
     (!query.bhk || (query.bhk === "4" ? l.bhk >= 4 : String(l.bhk) === query.bhk)) &&
-    (!range || (l.price >= min && l.price < max));
+    (!range || (l.price >= min && l.price < max)) &&
+    matchesKeywords(l, query.text);
   const shown = listings.filter(matches);
   const ordered = [...shown];
   if (sort === "price-asc") ordered.sort((a, b) => a.price - b.price);
@@ -113,15 +124,27 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
     if (query.type) p.set("type", query.type);
     if (query.bhk) p.set("bhk", query.bhk);
     if (query.budget) p.set("budget", query.budget);
+    if (query.text) p.set("q", query.text);
     if (sort !== "recommended") p.set("sort", sort);
     lastWritten.current = writeQuery(p);
     if (firstRun.current) firstRun.current = false;
     else animateIn(gridRef.current);
   }, [ready, defaultCity, query, sort]);
 
+  // Typing lists matching homes under the bar (like the home page); Enter or "See all" applies the words to the grid
+  const [suggest, setSuggest] = useState(false);
+  const typed = textInput.trim();
+  const found = typed ? listings.filter((l) => matchesKeywords(l, typed)) : [];
+  const applyText = (e?: FormEvent) => {
+    e?.preventDefault();
+    setQuery((q) => ({ ...q, text: typed }));
+    setReady(true);
+    setSuggest(false);
+  };
+
   const search = (e: FormEvent) => {
     e.preventDefault();
-    setQuery(draft);
+    setQuery({ ...draft, text: textInput.trim() });
     setReady(true);
     // On phones this puts the menus and keyboard away so the results can be seen
     (document.activeElement as HTMLElement | null)?.blur();
@@ -130,6 +153,7 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
   const reset = () => {
     setQuery(blank(defaultCity));
     setDraft(blank(defaultCity));
+    setTextInput("");
     setSort("recommended");
     setReady(true);
   };
@@ -139,7 +163,74 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
       <UrlParams onChange={onParams} />
       <div className="filter-bar filter-bar--search">
         <div className="container">
-          <form className="prop-search" role="search" aria-label="Search properties" onSubmit={search}>
+          <div className="prop-bar" role="search" aria-label="Search properties">
+            <form className="prop-bar__form" onSubmit={applyText} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setSuggest(false)}>
+            <label className="prop-bar__field">
+              <Icon name="search" className="icon--sm" />
+              <input
+                type="search"
+                value={textInput}
+                onChange={(e) => {
+                  setTextInput(e.target.value);
+                  setSuggest(true);
+                }}
+                onFocus={() => setSuggest(true)}
+                onKeyDown={(e) => e.key === "Escape" && setSuggest(false)}
+                placeholder="Search by project, developer or locality"
+                aria-label="Search by project, developer or locality"
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </label>
+            {suggest && typed ? (
+              <div className="prop-bar__suggest hero-search-card__results" aria-live="polite">
+                {found.length ? (
+                  <>
+                    <ul>
+                      {found.slice(0, 5).map((l) => (
+                        <li key={l.slug}>
+                          <a href={listingPath(l)}>
+                            {l.images[0] ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img className="hero-search-card__thumb" src={photoUrl(l.images[0].id, 240, [4, 3], 65)} alt="" loading="lazy" width={96} height={72} />
+                            ) : (
+                              <span className="hero-search-card__thumb" aria-hidden="true" />
+                            )}
+                            <b>{l.project ?? l.title}</b>
+                            <span>
+                              {l.locality}
+                              {l.developer ? ` · ${l.developer}` : ""}
+                            </span>
+                            <em>{l.price_label}</em>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="submit" className="hero-search-card__all">
+                      See all {found.length} {found.length === 1 ? "match" : "matches"}
+                    </button>
+                  </>
+                ) : (
+                  <p>No homes match “{typed}” yet. Try a locality or developer name.</p>
+                )}
+              </div>
+            ) : null}
+            </form>
+            <button
+              className={`prop-bar__filter${filtersOpen ? " is-open" : ""}`}
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="prop-filters"
+              onClick={() => setFiltersOpen((o) => !o)}
+            >
+              <Icon name="sort" className="icon--sm" />
+              <span>Filters</span>
+              {filterCount ? <b className="prop-bar__count">{filterCount}</b> : null}
+            </button>
+          </div>
+          <div className={`prop-filters${filtersOpen ? " is-open" : ""}`}>
+            <div className="prop-filters__inner">
+                        <form className="prop-search" id="prop-filters" role="group" aria-label="Filters" onSubmit={search}>
             <Dropdown
               className="dd--field"
               label="City"
@@ -188,9 +279,11 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
             />
             <button className="prop-search__go" type="submit">
               <Icon name="search" className="icon--sm" />
-              <span>Search</span>
+              <span>Apply filters</span>
             </button>
           </form>
+            </div>
+          </div>
         </div>
       </div>
       <section className="section" style={{ paddingTop: "clamp(28px,4vw,44px)", paddingBottom: "clamp(16px,2.5vw,28px)" }}>

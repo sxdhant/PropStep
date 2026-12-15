@@ -11,6 +11,7 @@ type Props = { name: string; phone: string; phoneHref: string };
 
 const NAV = [
   { key: "properties", label: "Properties", href: "/properties/" },
+  { key: "resale", label: "Resale", href: "/resale/" },
   { key: "localities", label: "Localities", href: "/localities/" },
   { key: "services", label: "Services", href: "/services/" },
   { key: "news", label: "News & Blogs", href: "/news/" },
@@ -19,6 +20,7 @@ const NAV = [
 
 function activeKey(pathname: string) {
   if (pathname.startsWith("/properties")) return "properties";
+  if (pathname.startsWith("/resale")) return "resale";
   if (pathname.startsWith("/localities")) return "localities";
   if (pathname.startsWith("/services")) return "services";
   if (pathname.startsWith("/news")) return "news";
@@ -109,6 +111,7 @@ export default function SiteHeader({ name, phone, phoneHref }: Props) {
 
   const mobile = [
     { label: "Properties", href: "/properties/", note: "Verified homes" },
+    { label: "Resale", href: "/resale/", note: "Homes, commercial & plots" },
     { label: "Localities", href: "/localities/", note: "Bengaluru guides" },
     { label: "Services", href: "/services/", note: "Advisory & NRI" },
     { label: "News & Blogs", href: "/news/", note: "Guides & updates" },

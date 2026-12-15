@@ -33,7 +33,7 @@ function perSqft(r: ListingRow): number | undefined {
 export const toListing = (r: ListingRow, badgeDefs?: BadgeDef[]): Listing => ({
   slug: r.slug,
   title: r.title,
-  intent: r.intent as "buy" | "rent",
+  intent: r.intent as "buy" | "rent" | "resale",
   type: canonicalType(r.type),
   developer: r.developer ?? undefined,
   developer_logo: r.developerLogo ?? undefined,
@@ -88,6 +88,13 @@ const queryListings = () =>
     orderBy: [{ postedAt: "desc" }, { slug: "asc" }],
   });
 
+const queryResale = () =>
+  db.listing.findMany({
+    where: { status: "PUBLISHED", intent: "resale" },
+    include: { advisor: true, localityRef: { select: { slug: true } } },
+    orderBy: [{ postedAt: "desc" }, { slug: "asc" }],
+  });
+
 type LocalityRow = Awaited<ReturnType<typeof db.locality.findMany>>[number];
 const toLocality = (r: LocalityRow): Locality => ({
   slug: r.slug,
@@ -133,6 +140,15 @@ const loadAreas = cached(
   "areas",
   TAGS.areas,
 );
+const loadResale = cached(
+  async () => {
+    const [rows, setting] = await Promise.all([queryResale(), db.siteSetting.findUnique({ where: { key: "badges" } })]);
+    const defs = Array.isArray(setting?.value) ? (setting.value as BadgeDef[]) : undefined;
+    return rows.map((r) => toListing(r, defs));
+  },
+  "resale",
+  TAGS.listings,
+);
 const loadSite = cached(
   async (): Promise<Site> => {
     const [settings, advisors, testimonials, faqs] = await Promise.all([
@@ -162,10 +178,12 @@ async function fromDb<T>(load: () => Promise<T>): Promise<T> {
 // React cache() dedupes repeat calls within one render
 export const getSite = cache(() => fromDb(loadSite));
 export const getListings = cache(() => fromDb(loadListings));
+export const getResaleListings = cache(() => fromDb(loadResale));
 export const getLocalities = cache(() => fromDb(loadLocalities));
 const getAreas = cache(() => fromDb(loadAreas));
 
 export const getListing = async (slug: string) => (await getListings()).find((l) => l.slug === slug);
+export const getResaleListing = async (slug: string) => (await getResaleListings()).find((l) => l.slug === slug);
 /**
  * Published listings with a resolved map pin, for "Explore properties near me". Reuses the same cached
  * `getListings()` call (already scoped to published/buy listings) and just filters out the ones without

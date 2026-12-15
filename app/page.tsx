@@ -111,7 +111,7 @@ export default async function Home() {
                 Verified properties from across the market, with an advisor by your side from the first shortlist to the keys to your better address.
               </p>
             </div>
-            <HeroSearch zones={ZONES} areas={areas} counts={counts} />
+            <HeroSearch zones={ZONES} areas={areas} counts={counts} listings={listings} />
           </div>
         </div>
       </section>

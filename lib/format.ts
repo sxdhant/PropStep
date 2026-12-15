@@ -52,3 +52,6 @@ export function truncate(s: string, max: number): string {
   const atSpace = cut.slice(0, cut.lastIndexOf(" "));
   return `${atSpace || cut}…`;
 }
+
+/** Where a listing's own page lives: resale listings are under /resale/, new projects under /properties/ */
+export const listingPath = (l: { slug: string; intent?: string }) => `/${l.intent === "resale" ? "resale" : "properties"}/${l.slug}/`;

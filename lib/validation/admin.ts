@@ -21,7 +21,7 @@ export const listingInput = z
   .object({
     slug: slugSchema,
     title: reqText("Title", 140),
-    intent: z.enum(["buy", "rent"]).default("buy"),
+    intent: z.enum(["buy", "rent", "resale"]).default("buy"),
     type: reqText("Type", 40),
     developer: optText(100),
     developerLogo: optText(500),
