@@ -460,7 +460,8 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
   const [inHero, setInHero] = useState(false);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const own = byListing?.[usePathname().replace(/^\/properties\/|\/$/g, "")];
+  const pathname = usePathname();
+  const own = byListing?.[pathname.replace(/^\/properties\/|\/$/g, "")];
   phoneHref = own?.phoneHref ?? phoneHref;
   wa = own?.wa ?? wa;
   // The phone's sticky bar hides once the footer (which repeats these actions) scrolls into view
@@ -472,14 +473,18 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
     return () => io.disconnect();
   }, []);
   // On pages with a hero (currently just the home page), the bar also hides over it and reappears once
-  // it's scrolled past, so it isn't sitting on top of the hero photo/copy.
+  // it's scrolled past, so it isn't sitting on top of the hero photo/copy. Re-queries on route change since
+  // this component persists across client-side navigation and the hero only exists on some pages.
   useEffect(() => {
     const hero = document.querySelector(".hero");
-    if (!hero || !("IntersectionObserver" in window)) return;
+    if (!hero || !("IntersectionObserver" in window)) {
+      setInHero(false);
+      return;
+    }
     const io = new IntersectionObserver(([entry]) => setInHero(entry.isIntersecting), { threshold: 0 });
     io.observe(hero);
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
   const barHidden = nearFooter || inHero;
   // The desktop toggle's own open/close state
   useEffect(() => {
