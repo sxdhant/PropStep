@@ -34,6 +34,9 @@ export default function HeroSearch({ zones, areas, counts, listings }: Props) {
   // The keyword search: while it is open the other fields step aside and matching homes list below
   const [kwOpen, setKwOpen] = useState(false);
   const [kw, setKw] = useState("");
+  // Phones: a long bar above the four fields takes the place of the round embossed button
+  const [longFocus, setLongFocus] = useState(false);
+  const [longText, setLongText] = useState("");
   // `searching` outlasts `kwOpen` by the close animation, so the card keeps its layout while the bar shrinks back
   const [searching, setSearching] = useState(false);
   const [shownKw, setShownKw] = useState("");
@@ -45,8 +48,8 @@ export default function HeroSearch({ zones, areas, counts, listings }: Props) {
     else closeTimer.current = setTimeout(() => setSearching(false), 440);
   };
   useEffect(() => () => clearTimeout(closeTimer.current), []);
-  const typed = kw.trim();
-  const showPanel = kwOpen && !!typed;
+  const typed = (longFocus || longText ? longText : kw).trim();
+  const showPanel = (kwOpen || longFocus) && !!typed;
   if (typed && typed !== shownKw) setShownKw(typed); // the results stay up while the panel folds away
   const found = shownKw ? listings.filter((l) => matchesKeywords(l, shownKw)) : [];
   // On the phone the Zone field opens this popup map instead of its dropdown menu (the map beside the
@@ -97,7 +100,29 @@ export default function HeroSearch({ zones, areas, counts, listings }: Props) {
       </div>
       {/* First in, as the photo settles, so the search is there at first sight */}
       <div className="hero__find" data-reveal="" style={{ "--delay": "120ms" } as CSSProperties}>
-        <div className={`hero-search-card${searching ? " is-searching" : ""}`}>
+        <div className={`hero-search-card${searching ? " is-searching" : ""}${longFocus && longText.trim() ? " is-typing" : ""}`}>
+        <form
+          className="hero-search-card__long"
+          role="search"
+          aria-label="Search by project, developer or locality"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (longText.trim()) router.push(`/properties/?q=${encodeURIComponent(longText.trim())}`);
+          }}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setLongFocus(false)}
+        >
+          <Icon name="search" className="icon--sm" />
+          <input
+            type="search"
+            value={longText}
+            onChange={(e) => setLongText(e.target.value)}
+            onFocus={() => setLongFocus(true)}
+            placeholder="Search project, developer or locality"
+            aria-label="Search by project, developer or locality"
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+        </form>
         <section className="hero-search-card__kw">
           <EmbossedSearch
             label="Search by project, developer or locality"
