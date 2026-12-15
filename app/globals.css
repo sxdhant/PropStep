@@ -3713,9 +3713,6 @@ html[data-theme="night"] {
    `inset: 0` becomes a no-op offset instead of a stretch, and this collapses to 0 height (all its real
    children are themselves position:absolute, so none of them contribute to its in-flow content height). */
 .pd-map-wrap .pd-map { position: absolute; inset: 0; background: var(--pd-ivory); }
-/* Translucent ivory wash over the MapTiler basemap (see InteractiveMap.tsx) + a warmth filter on the canvas */
-.pd-map .maplibregl-canvas { filter: sepia(0.18) saturate(0.82) brightness(1.04); }
-.pd-map__wash { position: absolute; inset: 0; background: var(--pd-ivory); opacity: 0.1; pointer-events: none; mix-blend-mode: multiply; }
 .pd-map--placeholder { display: grid; place-content: center; gap: 6px; width: min(100%, 860px); aspect-ratio: 4 / 3.4; max-height: 520px; margin-inline: auto; border-radius: var(--r-lg); border: 1px dashed var(--line-2); background: var(--paper-3); color: var(--ink-2); text-align: center; padding: 24px; }
 .pd-map--placeholder .icon { margin: 0 auto 6px; color: var(--ink-3); }
 .pd-map--placeholder p { margin: 0; font-size: 0.8125rem; }

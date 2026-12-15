@@ -18,43 +18,13 @@ type Props = {
   onSelect: (slug: string | null) => void;
 };
 
-/*
- * Base style: MapTiler's hosted "basic-v2" — a light, minimal vector style (MapTiler's closest match to a
- * CARTO-style "positron"/light basemap). `warmUpStyle` below then nudges its paint/layout properties at runtime
- * towards the site's warm ivory/beige/charcoal palette with an orange accent, and a CSS filter + translucent
- * ivory wash (in globals.css, `.pd-map__wash`) finish the look. True custom styling — editing the style itself
- * in MapTiler Cloud's studio — needs an account/access this environment doesn't have; this is the closest
- * approximation achievable purely at runtime against a stock style.
- */
-const styleUrl = (key: string) => `https://api.maptiler.com/maps/basic-v2/style.json?key=${key}`;
+// MapTiler's hosted "streets-v2" style, used as-is.
+const styleUrl = (key: string) => `https://api.maptiler.com/maps/streets-v2/style.json?key=${key}`;
 
 // Under Turbopack (and some webpack setups), maplibre-gl can't resolve its own worker script from
 // `import.meta.url` at runtime, producing "Worker failed to load". Pointing it at the static copy in
 // /public (kept in sync by scripts/copy-maplibre-worker.mjs, run on postinstall) sidesteps that.
 maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
-
-function warmUpStyle(map: maplibregl.Map) {
-  const layers = map.getStyle()?.layers;
-  if (!layers) return;
-  for (const layer of layers) {
-    try {
-      if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", "#f7efe1");
-      else if (layer.type === "fill" && /water/i.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#aac4c9");
-      else if (layer.type === "fill" && /landcover|landuse|park|wood|forest|grass/i.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#d9c99a");
-      else if (layer.type === "fill" && /building/i.test(layer.id)) map.setPaintProperty(layer.id, "fill-color", "#c9b791");
-      else if (layer.type === "line" && /road|street|highway|bridge|path/i.test(layer.id) && !/label/i.test(layer.id)) map.setPaintProperty(layer.id, "line-color", "#8a7752");
-      if (layer.type === "symbol" && /minor/i.test(layer.id) && /label/i.test(layer.id)) {
-        // Spec: hide minor-road labels so the map stays legible at a glance
-        map.setLayoutProperty(layer.id, "visibility", "none");
-      } else if (layer.type === "symbol" && /label/i.test(layer.id)) {
-        map.setPaintProperty(layer.id, "text-color", "#4a4030");
-        map.setPaintProperty(layer.id, "text-halo-color", "#f7efe1");
-      }
-    } catch {
-      // Layer ids/paint properties vary by MapTiler style version — skip anything unsupported rather than crash
-    }
-  }
-}
 
 /** Default view until real markers move it: central Bengaluru, where this site's listings are concentrated. */
 const DEFAULT_CENTER: [number, number] = [77.5946, 12.9716];
@@ -62,7 +32,6 @@ const DEFAULT_CENTER: [number, number] = [77.5946, 12.9716];
 export default function InteractiveMap({ listings, userLocation, selected, onSelect }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  const washRef = useRef<HTMLDivElement | null>(null);
   const markersRef = useRef(new Map<string, { marker: maplibregl.Marker; el: HTMLDivElement }>());
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
   const popupRef = useRef<{ popup: maplibregl.Popup; root: Root } | null>(null);
@@ -102,17 +71,7 @@ export default function InteractiveMap({ listings, userLocation, selected, onSel
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: true }), "top-right");
 
-    const wash = document.createElement("div");
-    wash.className = "pd-map__wash";
-    wash.setAttribute("aria-hidden", "true");
-    containerRef.current.appendChild(wash);
-    washRef.current = wash;
-
-    const onLoad = () => {
-      setReady(true);
-      warmUpStyle(map);
-    };
-    map.once("load", onLoad);
+    map.once("load", () => setReady(true));
 
     // Confirmed with devtools measurements: this panel's height (clamp(360px, 60vh, 560px), inside a flex
     // layout) isn't always settled yet when the map is constructed, so the canvas can get sized to a stale,
@@ -133,8 +92,6 @@ export default function InteractiveMap({ listings, userLocation, selected, onSel
       markersRef.current.clear();
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
-      washRef.current?.remove();
-      washRef.current = null;
       map.remove();
       mapRef.current = null;
       setReady(false);
