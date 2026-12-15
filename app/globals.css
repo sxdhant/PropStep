@@ -3953,3 +3953,15 @@ html[data-theme="night"] {
 
 /* Hero search bar sits a little lower */
 .hero-search-card { margin-top: clamp(16px, 3vh, 32px); }
+
+/* Night theme: dark text / white cards that were left behind */
+html[data-theme="night"] .l-card__cost .l-card__price { color: var(--ink); }
+html[data-theme="night"] .conn li,
+html[data-theme="night"] .amen li,
+html[data-theme="night"] .plans__tab:not([aria-selected="true"]),
+html[data-theme="night"] .action-bar { background: var(--surface); color: var(--ink); }
+html[data-theme="night"] .conn li b,
+html[data-theme="night"] .amen li { color: var(--ink); }
+html[data-theme="night"] .conn li em { color: var(--blue-700); }
+html[data-theme="night"] .slot input:checked + span small,
+html[data-theme="night"] .slot small { color: #dbe6fb; }
