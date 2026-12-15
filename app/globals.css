@@ -3950,3 +3950,6 @@ html[data-theme="night"] {
 
 /* Resale heading: one line from tablets up; on phones it is larger and wraps onto a second line */
 @media (min-width: 700px) { .page-hero h1.resale-title { max-width: none; font-size: clamp(0.7rem, 3.05vw, 2.3rem); white-space: nowrap; } }
+
+/* Hero search bar sits a little lower */
+.hero-search-card { margin-top: clamp(16px, 3vh, 32px); }
