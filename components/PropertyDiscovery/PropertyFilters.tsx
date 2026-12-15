@@ -2,6 +2,7 @@
 
 import { PROPERTY_TYPES } from "@/lib/budgets";
 import Icon from "@/components/Icon";
+import Dropdown from "@/components/Dropdown";
 
 export type SortMode = "distance" | "newest";
 
@@ -16,17 +17,16 @@ type Props = {
 export default function PropertyFilters({ type, onType, sort, onSort, hasLocation }: Props) {
   return (
     <div className="pd-filters">
-      <label className="pd-filters__type">
-        <span className="pd-filters__label">Property type</span>
-        <select value={type} onChange={(e) => onType(e.target.value)}>
-          <option value="">All types</option>
-          {PROPERTY_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        label="Property type"
+        icon="building"
+        width={210}
+        className="pd-filters__type"
+        value={type}
+        onChange={onType}
+        search="Search types"
+        options={[{ value: "", label: "All types" }, ...PROPERTY_TYPES.map((t) => ({ value: t, label: t }))]}
+      />
       <div className="pd-filters__sort" role="group" aria-label="Sort properties">
         <button type="button" className={sort === "distance" ? "is-on" : undefined} disabled={!hasLocation} onClick={() => onSort("distance")} title={hasLocation ? undefined : "Share your location to sort by distance"}>
           <Icon name="compass" className="icon--sm" /> Nearest first

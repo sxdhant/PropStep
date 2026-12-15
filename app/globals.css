@@ -3677,9 +3677,7 @@ html[data-theme="night"] {
 
 /* Filters */
 .pd-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: var(--space-4); }
-.pd-filters__type { display: grid; gap: 4px; font-size: 0.75rem; color: var(--ink-3); }
-.pd-filters__label { font-weight: 600; }
-.pd-filters__type select { height: 38px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: 0.8125rem; }
+.pd-filters__type { font-size: 0.8125rem; }
 .pd-filters__sort { display: flex; gap: 6px; }
 .pd-filters__sort button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: background var(--d-1), border-color var(--d-1), color var(--d-1); }
 .pd-filters__sort button:disabled { opacity: 0.45; cursor: not-allowed; }
