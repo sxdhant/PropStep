@@ -220,12 +220,12 @@ export default async function LocalityPage({ params }: Params) {
                 </>
               }
             />
-            <div className="card-grid card-grid--3" data-stagger="">
-              {relListings.map((l) => (
-                <ListingCard key={l.slug} l={l} />
-              ))}
-            </div>
           </div>
+          <Rail label={`Homes in ${loc.name}`}>
+            {relListings.map((l) => (
+              <ListingCard key={l.slug} l={l} reveal={false} />
+            ))}
+          </Rail>
         </section>
       ) : null}
 
