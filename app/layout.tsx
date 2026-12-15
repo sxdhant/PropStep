@@ -6,7 +6,6 @@ import MotionRoot from "@/components/MotionRoot";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import QuickModal from "@/components/QuickModal";
-import WhatsAppEnquiry from "@/components/WhatsAppEnquiry";
 import { JsonLd } from "@/components/primitives";
 import { getPhoneProps, getSite, getVisitOptions, SITE_URL } from "@/lib/data";
 import { photoUrl } from "@/lib/img";
@@ -94,7 +93,6 @@ gtag('config', '${GA_ID}');`}
         </main>
         <SiteFooter />
         <MotionRoot />
-        <WhatsAppEnquiry />
         <QuickModal phone={phoneProps} properties={visitOptions} />
         <JsonLd data={org} />
       </body>
