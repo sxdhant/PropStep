@@ -498,6 +498,20 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  // A gentle nudge: the menu opens for 3 s, closes, and opens again 5 s later — until the visitor uses the button
+  const nudge = useRef({ stopped: false, hover: false });
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let t: ReturnType<typeof setTimeout>;
+    const step = (show: boolean) => {
+      if (nudge.current.stopped) return;
+      if (nudge.current.hover) return void (t = setTimeout(() => step(show), 1000));
+      setOpen(show);
+      t = setTimeout(() => step(!show), show ? 3000 : 5000);
+    };
+    t = setTimeout(() => step(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
   const close = () => setOpen(false);
   return (
     <>
@@ -512,7 +526,7 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
           <Icon name="calendar" className="icon--sm" /> Book a visit
         </Link>
       </nav>
-      <div ref={ref} className={`fab${open ? " is-open" : ""}`}>
+      <div ref={ref} className={`fab${open ? " is-open" : ""}`} onPointerEnter={() => (nudge.current.hover = true)} onPointerLeave={() => (nudge.current.hover = false)}>
         <div className="fab__items" id="fab-items" role="menu" aria-label="Contact us">
           <Link className="fab__item fab__item--enquiry" href="/contact-us/#enquiry" role="menuitem" tabIndex={open ? 0 : -1} onClick={close}>
             <span className="fab__label">Enquiry</span>
@@ -533,7 +547,7 @@ export function ActionBar({ phoneHref, wa, byListing }: { phoneHref: string; wa:
             </span>
           </a>
         </div>
-        <button type="button" className="fab__toggle" aria-expanded={open} aria-controls="fab-items" aria-label={open ? "Close contact options" : "Contact us"} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="fab__toggle" aria-expanded={open} aria-controls="fab-items" aria-label={open ? "Close contact options" : "Contact us"} onClick={() => { nudge.current.stopped = true; setOpen((o) => !o); }}>
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
