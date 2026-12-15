@@ -89,6 +89,9 @@ export type Listing = {
   /** The project's Google Maps link, and the address its map is embedded from */
   map_url?: string;
   map_embed?: string;
+  /** Resolved from the Google Maps link in the admin ("Resolve coordinates"); undefined until that's done */
+  latitude?: number;
+  longitude?: number;
   amenities?: { icon: IconName; label: string }[];
   connectivity?: { icon: IconName; place: string; time: string }[];
   connecting_road?: string;

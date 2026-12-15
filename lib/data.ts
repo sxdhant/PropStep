@@ -63,6 +63,8 @@ export const toListing = (r: ListingRow, badgeDefs?: BadgeDef[]): Listing => ({
   price_psf: perSqft(r),
   map_url: r.mapUrl ?? undefined,
   map_embed: r.mapEmbed ?? undefined,
+  latitude: r.latitude ?? undefined,
+  longitude: r.longitude ?? undefined,
   amenities: (r.amenities as Listing["amenities"]) ?? undefined,
   connectivity: (r.connectivity as Listing["connectivity"]) ?? undefined,
   connecting_road: r.connectingRoad ?? undefined,
@@ -164,6 +166,15 @@ export const getLocalities = cache(() => fromDb(loadLocalities));
 const getAreas = cache(() => fromDb(loadAreas));
 
 export const getListing = async (slug: string) => (await getListings()).find((l) => l.slug === slug);
+/**
+ * Published listings with a resolved map pin, for "Explore properties near me". Reuses the same cached
+ * `getListings()` call (already scoped to published/buy listings) and just filters out the ones without
+ * coordinates yet — most listings, until they are backfilled one by one in the admin.
+ */
+export async function getListingsWithCoordinates(): Promise<(Listing & { latitude: number; longitude: number })[]> {
+  const listings = await getListings();
+  return listings.filter((l): l is Listing & { latitude: number; longitude: number } => typeof l.latitude === "number" && typeof l.longitude === "number");
+}
 export const getLocality = async (slug: string) => (await getLocalities()).find((l) => l.slug === slug);
 
 /** A city's localities for search: those with listings, plus (Bengaluru) the search list, A–Z */

@@ -3630,3 +3630,133 @@ body:has(.wa-modal[open]) { overflow: hidden; }
 .qf-modal__trust { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2); text-align: center; }
 .qf-modal__trust .icon { color: var(--blue-700); flex: none; }
 .qf-modal .form-note { display: none; }
+
+/* ---------- "Explore Properties Near Me" (PropertyDiscovery) ----------
+   Scoped tokens: a warm ivory/beige map surface with a charcoal ink, so the basemap reads as a muted backdrop
+   for the orange accent (reused from the site's own --orange-* ramp, not redefined). Kept separate from the
+   site-wide --paper/--surface tokens because this is a map surface, not a card or page background. */
+:root {
+  --pd-ivory: #f7efe1;
+  --pd-beige: #ece1c8;
+  --pd-charcoal: #3a332a;
+  --pd-line: #e1d6ba;
+}
+html[data-theme="night"] {
+  --pd-ivory: #2a2419;
+  --pd-beige: #332b1c;
+  --pd-charcoal: #ece3cf;
+  --pd-line: #4a4027;
+}
+
+.pd { display: grid; gap: var(--space-5); margin-top: var(--space-6); min-width: 0; }
+.pd--loading { min-height: 420px; border-radius: var(--r-lg); background: var(--paper-3); }
+.pd-empty { display: grid; gap: 6px; padding: var(--space-7) var(--space-5); border: 1px dashed var(--line-2); border-radius: var(--r-lg); background: var(--paper-3); text-align: center; color: var(--ink-2); }
+.pd-empty__title { margin: 0; font-size: var(--fs-h4); font-weight: 700; color: var(--ink); }
+
+/* Location permission */
+.pd-permission { display: grid; gap: 10px; }
+.pd-permission__btn { justify-self: start; }
+.pd-permission__ok { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--c-success); }
+.pd-permission__fallback { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper-3); }
+.pd-permission__msg { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+.pd-permission__msg .icon { flex: none; margin-top: 2px; color: var(--orange-600); }
+.pd-permission__search { display: grid; gap: 6px; font-size: 0.8125rem; color: var(--ink-2); max-width: 360px; }
+.pd-permission__search input { height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: 0.875rem; }
+.pd-permission__disclaimer { margin: 0; font-size: 0.75rem; color: var(--ink-3); }
+
+/* Filters */
+.pd-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: var(--space-4); }
+.pd-filters__type { display: grid; gap: 4px; font-size: 0.75rem; color: var(--ink-3); }
+.pd-filters__label { font-weight: 600; }
+.pd-filters__type select { height: 38px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: 0.8125rem; }
+.pd-filters__sort { display: flex; gap: 6px; }
+.pd-filters__sort button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: background var(--d-1), border-color var(--d-1), color var(--d-1); }
+.pd-filters__sort button:disabled { opacity: 0.45; cursor: not-allowed; }
+.pd-filters__sort button.is-on { border-color: var(--orange-500); background: var(--orange-50); color: var(--orange-700); }
+
+/* Layout: map on top, filters + horizontal carousel below — at every screen size */
+.pd__layout { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.pd__panel { order: 2; display: flex; flex-direction: column; min-width: 0; }
+.pd__map { order: 1; min-width: 0; }
+
+/* Nearby list: horizontal carousel, always */
+.pd-list { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; min-width: 0; }
+.pd-list__empty { padding: 20px 0; }
+.pd-list__item { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; }
+@media (min-width: 900px) {
+  .pd-list__item { flex-basis: 300px; }
+}
+
+.pd-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; transition: border-color var(--d-1), box-shadow var(--d-1); }
+.pd-card--selected { border-color: var(--orange-500); box-shadow: 0 0 0 2px var(--orange-100); }
+.pd-card__main { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.pd-card__img { flex: none; width: 76px; height: 76px; border-radius: var(--r-sm); object-fit: cover; background: var(--paper-3); }
+.pd-card__img--none { display: block; }
+.pd-card__body { display: grid; gap: 2px; min-width: 0; }
+.pd-card__title { font-size: 0.875rem; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-card__loc { font-size: 0.75rem; color: var(--ink-3); }
+.pd-card__facts { display: flex; gap: 8px; align-items: center; font-size: 0.75rem; margin-top: 2px; }
+.pd-card__price { font-weight: 700; color: var(--orange-700); }
+.pd-card__type { color: var(--ink-3); }
+.pd-card__distance { margin-top: 2px; font-size: 0.6875rem; font-weight: 600; color: var(--c-primary); }
+.pd-card__link { display: block; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 0.75rem; font-weight: 700; color: var(--orange-600); text-align: center; text-decoration: none; }
+.pd-card__link:hover { background: var(--paper-3); }
+
+/* Map */
+.pd-map-wrap { position: relative; width: min(100%, 720px); aspect-ratio: 4 / 3.4; max-height: 520px; margin-inline: auto; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); }
+/* Specificity must beat maplibre-gl's own .maplibregl-map{position:relative} (same element, same-specificity
+   single-class selector, and maplibre's stylesheet loads after ours) — otherwise position:relative wins,
+   `inset: 0` becomes a no-op offset instead of a stretch, and this collapses to 0 height (all its real
+   children are themselves position:absolute, so none of them contribute to its in-flow content height). */
+.pd-map-wrap .pd-map { position: absolute; inset: 0; background: var(--pd-ivory); }
+/* Translucent ivory wash over the MapTiler basemap (see InteractiveMap.tsx) + a warmth filter on the canvas */
+.pd-map .maplibregl-canvas { filter: sepia(0.18) saturate(0.82) brightness(1.04); }
+.pd-map__wash { position: absolute; inset: 0; background: var(--pd-ivory); opacity: 0.1; pointer-events: none; mix-blend-mode: multiply; }
+.pd-map--placeholder { display: grid; place-content: center; gap: 6px; width: min(100%, 720px); aspect-ratio: 4 / 3.4; max-height: 520px; margin-inline: auto; border-radius: var(--r-lg); border: 1px dashed var(--line-2); background: var(--paper-3); color: var(--ink-2); text-align: center; padding: 24px; }
+.pd-map--placeholder .icon { margin: 0 auto 6px; color: var(--ink-3); }
+.pd-map--placeholder p { margin: 0; font-size: 0.8125rem; }
+.pd-map__hint { color: var(--ink-3); font-size: 0.75rem; }
+
+/* Restyle maplibre's built-in zoom control to match the palette */
+.pd-map .maplibregl-ctrl-top-right { top: 10px; right: 10px; }
+.pd-map .maplibregl-ctrl-group { border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--sh-2); overflow: hidden; border: 1px solid var(--line); }
+.pd-map .maplibregl-ctrl-group button { width: 32px; height: 32px; background: var(--surface); }
+.pd-map .maplibregl-ctrl-group button:hover { background: var(--orange-50); }
+.pd-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line); }
+.pd-map .maplibregl-ctrl-attrib { font-size: 10px; background: rgba(var(--glass-rgb), 0.7); }
+
+.pd-map__recenter { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--orange-600); box-shadow: var(--sh-2); cursor: pointer; }
+.pd-map__recenter:disabled { opacity: 0.4; cursor: not-allowed; }
+.pd-map__recenter:hover:not(:disabled) { background: var(--orange-50); }
+
+/* Property + user markers (custom DOM nodes — see PropertyMarker.tsx / UserLocationMarker.tsx) */
+.pd-marker { width: 28px; height: 36px; cursor: pointer; transform-origin: 50% 100%; transition: transform var(--d-1); filter: drop-shadow(0 2px 3px rgba(14, 23, 38, 0.4)); }
+.pd-marker__body { fill: var(--orange-500); stroke: #fff; stroke-width: 1.5; }
+.pd-marker__hole { fill: #fff; }
+.pd-marker:hover, .pd-marker:focus-visible { transform: scale(1.12); }
+.pd-marker--selected .pd-marker__body { fill: var(--orange-700); }
+.pd-marker--selected { transform: scale(1.18); }
+
+.pd-user-marker { position: relative; width: 18px; height: 18px; }
+.pd-user-marker__dot { position: absolute; inset: 4px; border-radius: 50%; background: var(--c-primary); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(14, 23, 38, 0.4); }
+.pd-user-marker__pulse { position: absolute; inset: 0; border-radius: 50%; background: var(--c-primary); opacity: 0.35; animation: pd-pulse 2.2s var(--ease-out) infinite; }
+@keyframes pd-pulse { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(2.4); opacity: 0; } }
+
+/* Popup (mounted via maplibre's Popup + a detached React root — see InteractiveMap.tsx) */
+.pd-popup-wrap .maplibregl-popup-content { padding: 0; border-radius: var(--r-md); overflow: hidden; box-shadow: var(--sh-3); border: 1px solid var(--line); }
+.pd-popup-wrap .maplibregl-popup-close-button { z-index: 1; width: 26px; height: 26px; font-size: 16px; color: var(--ink-2); }
+.pd-popup { display: grid; gap: 2px; width: 170px; padding: 8px 10px; background: var(--surface); text-decoration: none; }
+.pd-popup__dev { margin: 0; font-size: 0.625rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink-3); }
+.pd-popup__title { margin: 0; font-size: 0.75rem; font-weight: 700; color: var(--ink); }
+.pd-popup__loc { margin: 0; font-size: 0.6875rem; color: var(--ink-3); }
+.pd-popup__facts { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; font-size: 0.6875rem; }
+.pd-popup__price { font-weight: 700; color: var(--orange-700); }
+.pd-popup__distance { color: var(--c-primary); font-weight: 600; }
+.pd-popup__link { display: block; margin-top: 8px; padding: 7px 0; border-radius: var(--r-sm); background: var(--orange-500); color: #fff; font-size: 0.75rem; font-weight: 700; text-align: center; text-decoration: none; }
+.pd-popup__link:hover { background: var(--orange-600); }
+
+/* No horizontal overflow on phones: the carousel is the only thing allowed to scroll sideways */
+@media (max-width: 899px) {
+  .pd-filters { flex-direction: column; align-items: stretch; }
+  .pd-filters__sort { flex-wrap: wrap; }
+}

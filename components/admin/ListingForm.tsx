@@ -7,6 +7,7 @@ import MultiSelect from "./MultiSelect";
 import Select from "./Select";
 import { fmtPriceLabel, inrShort } from "@/lib/format";
 import { Alert, api, Field, Problems, uploadImage, useLoad } from "./ui";
+import LocationPicker from "./LocationPicker";
 
 type Img = { id: string; alt: string };
 type PlaceRow = { icon: string; place: string; time: string };
@@ -19,7 +20,7 @@ type State = {
   developerLogo: string;
   city: string; locality: string; localitySlug: string; status: "DRAFT" | "PUBLISHED";
   hotSelling: boolean; handpicked: boolean;
-  pricePerSqft: string; priceTouched: boolean; labelTouched: boolean; mapUrl: string;
+  pricePerSqft: string; priceTouched: boolean; labelTouched: boolean; mapUrl: string; latitude: string; longitude: string;
   price: string; priceLabel: string; units: string; totalArea: string; towers: string; structure: string; areaMin: string; areaMax: string; configs: string;
   possession: string; rera: string; badges: string[]; connectingRoad: string; floorplan: string; postedAt: string;
   summary: string; description: string; notes: string[]; features: string[]; images: Img[];
@@ -29,7 +30,7 @@ type State = {
 const blank: State = {
   slug: "", title: "", type: "Apartment", developer: "", developerLogo: "", project: "", advisorKey: "", city: "Bengaluru", locality: "", localitySlug: "", status: "DRAFT",
   hotSelling: false, handpicked: false,
-  pricePerSqft: "", priceTouched: false, labelTouched: false, mapUrl: "",
+  pricePerSqft: "", priceTouched: false, labelTouched: false, mapUrl: "", latitude: "", longitude: "",
   price: "", priceLabel: "", units: "", totalArea: "", towers: "", structure: "", areaMin: "", areaMax: "", configs: "",
   possession: "", rera: "", badges: [], connectingRoad: "", floorplan: "", postedAt: "",
   summary: "", description: "", notes: [], features: [], images: [], unitRows: [], amenityRows: [], placeRows: [],
@@ -111,6 +112,7 @@ function buildBody(f: State, status: State["status"], lenient = false) {
     city: f.city, locality: f.locality, localitySlug: f.localitySlug, status,
     hotSelling: f.hotSelling, handpicked: f.handpicked,
     pricePerSqft: num(f.pricePerSqft) ? Math.round(Number(f.pricePerSqft)) : undefined, mapUrl: f.mapUrl.trim() || undefined,
+    latitude: num(f.latitude), longitude: num(f.longitude),
     price: num(f.price), priceLabel: f.priceLabel, units: num(f.units), totalArea: num(f.totalArea) != null && Number(f.totalArea) > 0 ? `${Number(f.totalArea).toFixed(1)} Acres` : "", towers: num(f.towers), structure: f.structure,
     areaMin: num(f.areaMin), areaMax: num(f.areaMax),
     configs: f.configs.trim() ? (f.configs.match(/\d+/g) ?? []).map(Number) : undefined,
@@ -145,6 +147,8 @@ export default function ListingForm({ id }: { id?: string }) {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState("");
   const [photoErrors, setPhotoErrors] = useState<string[]>([]);
+  const [resolving, setResolving] = useState(false);
+  const [resolveMsg, setResolveMsg] = useState<{ ok?: string; error?: string }>({});
   const [slugTouched, setSlugTouched] = useState(!!id);
   const [auto, setAuto] = useState<Auto>({ kind: "idle" });
   const [restored, setRestored] = useState<Date | null>(null);
@@ -176,7 +180,7 @@ export default function ListingForm({ id }: { id?: string }) {
       slug: s("slug"), title: s("title"), type: canonicalType(s("type")), developer: s("developer"), developerLogo: s("developerLogo"), project: s("project"), advisorKey: s("advisorKey"),
       city: s("city"), locality: s("locality"), localitySlug: s("localitySlug"), status: l.status as State["status"],
       hotSelling: l.hotSelling === true, handpicked: l.handpicked === true,
-      pricePerSqft: s("pricePerSqft"), mapUrl: s("mapUrl"),
+      pricePerSqft: s("pricePerSqft"), mapUrl: s("mapUrl"), latitude: s("latitude"), longitude: s("longitude"),
       // a price that is there but isn't rate x size was typed by hand; an empty price is still free to be calculated
       priceTouched: Number(l.price) > 0 && !(Number(l.pricePerSqft) > 0 && Number(l.price) === Math.round(Number(s("areaMin") || s("area")) * Number(l.pricePerSqft))),
       labelTouched: !!l.priceLabel && Number(l.price) > 0 && fmtPriceLabel(String(l.priceLabel)) !== inrShort(Number(l.price)),
@@ -302,6 +306,19 @@ export default function ListingForm({ id }: { id?: string }) {
       .filter(([k]) => k.startsWith(`${prefix}.`) || k === prefix)
       .map(([k, v]) => `${k.replace(/\.(\d+)/g, (_, n) => ` #${Number(n) + 1}`)}: ${v}`)
       .join(" · ");
+
+  /** Looks up the coordinates for the map link currently typed in the form. Fills the lat/lng fields with the
+   *  result for the admin to review and save — never saves on its own. */
+  async function resolveCoordinates() {
+    if (!f.mapUrl.trim()) return setResolveMsg({ error: "Paste a Google Maps link above first." });
+    setResolving(true);
+    setResolveMsg({});
+    const r = await api<{ latitude: number; longitude: number }>("/api/admin/resolve-coordinates", { method: "POST", body: { url: f.mapUrl } }).catch(() => null);
+    setResolving(false);
+    if (!r?.ok) return setResolveMsg({ error: r?.data.error ?? "Could not resolve that link (no connection)." });
+    setF((p) => ({ ...p, latitude: String(r.data.latitude), longitude: String(r.data.longitude) }));
+    setResolveMsg({ ok: `Found: ${r.data.latitude.toFixed(5)}, ${r.data.longitude.toFixed(5)}` });
+  }
 
   async function uploadLogo(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -675,6 +692,30 @@ export default function ListingForm({ id }: { id?: string }) {
             <Select label="Locality guide" search="Search localities" value={f.localitySlug} onChange={(v) => set("localitySlug", v)} options={[["", "None"], ...(localities.data?.items.map((l) => [l.slug, l.name] as [string, string]) ?? [])]} />
           </Field>
         </div>
+
+        <h3 style={{ margin: "18px 0 8px", fontSize: "0.95rem" }}>Map pin (for &ldquo;Explore Properties Near Me&rdquo;)</h3>
+        <p className="sec-where">Optional. Without this, the listing simply doesn&rsquo;t appear on the home page&rsquo;s map. Resolve it from the Google Maps link above, or click the mini-map to drop the pin yourself.</p>
+        <div className="a-grid">
+          <Field label="Latitude" name="latitude" error={err("latitude")}>
+            <input {...bind("latitude")} type="number" step="any" min={-90} max={90} placeholder="12.97160" />
+          </Field>
+          <Field label="Longitude" name="longitude" error={err("longitude")}>
+            <input {...bind("longitude")} type="number" step="any" min={-180} max={180} placeholder="77.59460" />
+          </Field>
+          <Field label=" " name="resolveCoords">
+            <button type="button" className="a-btn" disabled={resolving} onClick={resolveCoordinates} style={{ justifySelf: "start" }}>
+              {resolving ? "Resolving…" : "Resolve coordinates from the map link"}
+            </button>
+          </Field>
+        </div>
+        {resolveMsg.error ? <Alert>{resolveMsg.error}</Alert> : null}
+        {resolveMsg.ok ? <Alert kind="ok">{resolveMsg.ok}</Alert> : null}
+        <LocationPicker
+          lat={num(f.latitude)}
+          lng={num(f.longitude)}
+          onPick={(lat, lng) => setF((p) => ({ ...p, latitude: String(lat.toFixed(6)), longitude: String(lng.toFixed(6)) }))}
+        />
+
         <h3 style={{ margin: "18px 0 8px", fontSize: "0.95rem" }}>Nearest places</h3>
         <div className="unit-rows place-rows">
           <div className="unit-rows__head" aria-hidden="true"><span>Icon</span><span>Place</span><span>Travel time</span><span /></div>

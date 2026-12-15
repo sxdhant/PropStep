@@ -124,6 +124,8 @@ model Listing {
   pricePerSqft   Int?
   mapUrl         String?
   mapEmbed       String?
+  latitude       Float?
+  longitude      Float?
   notes          Json?
   hotSelling     Boolean       @default(false)
   handpicked     Boolean       @default(false)

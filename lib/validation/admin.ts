@@ -40,6 +40,8 @@ export const listingInput = z
     units: optInt,
     pricePerSqft: optInt,
     mapUrl: optText(2000),
+    latitude: z.number().min(-90).max(90).nullish().transform((v) => v ?? undefined),
+    longitude: z.number().min(-180).max(180).nullish().transform((v) => v ?? undefined),
     totalArea: optText(60),
     towers: optInt,
     structure: optText(80),
@@ -86,6 +88,7 @@ export const listingInput = z
   })
   .superRefine((v, ctx) => {
     if (v.areaMin && v.areaMax && v.areaMin > v.areaMax) ctx.addIssue({ code: "custom", path: ["areaMin"], message: "Smallest size can't exceed the largest" });
+    if ((v.latitude == null) !== (v.longitude == null)) ctx.addIssue({ code: "custom", path: ["longitude"], message: "Enter both latitude and longitude, or leave both empty" });
     if (v.status === "PUBLISHED") {
       if (!v.locality) ctx.addIssue({ code: "custom", path: ["locality"], message: "Locality is required" });
       if (!v.summary) ctx.addIssue({ code: "custom", path: ["summary"], message: "Summary is required" });

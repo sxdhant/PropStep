@@ -11,7 +11,9 @@ import { Pillars, Rail, Testimonials, type Pillar } from "@/components/widgets";
 import BookSlider from "@/components/ui/book-slider";
 import { ARTICLES } from "@/lib/articles";
 import { DEFAULT_MARQUEE, DEFAULT_PILLARS } from "@/lib/pillars";
-import { areasIn, getListings, getLocalities, getSite, zoneResolver, ZONES } from "@/lib/data";
+import { areasIn, getListings, getListingsWithCoordinates, getLocalities, getSite, zoneResolver, ZONES } from "@/lib/data";
+import DiscoverySection from "@/components/PropertyDiscovery/DiscoverySection";
+import { toDiscoverable } from "@/components/PropertyDiscovery/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -48,7 +50,8 @@ function HeroPhoto({ src, alt, priority }: { src: string; alt: string; priority:
 }
 
 export default async function Home() {
-  const [site, listings, localities, areaNames, zonesFor] = await Promise.all([getSite(), getListings(), getLocalities(), areasIn("Bengaluru"), zoneResolver()]);
+  const [site, listings, localities, areaNames, zonesFor, nearby] = await Promise.all([getSite(), getListings(), getLocalities(), areasIn("Bengaluru"), zoneResolver(), getListingsWithCoordinates()]);
+  const discoverable = nearby.map(toDiscoverable);
   // "What we do": the cards saved in Site settings, or the built-in ones
   const pillars: Pillar[] = (site.pillars?.length ? site.pillars : DEFAULT_PILLARS).map((p) => ({
     ...p,
@@ -220,6 +223,22 @@ export default async function Home() {
             text="Prices, yields, metro access and honest trade-offs for every area we cover, refreshed every quarter."
           />
         </Rail>
+      </section>
+
+      <section className="section section--paper" aria-labelledby="discover-title">
+        <div className="container">
+          <SectionHead
+            id="discover-title"
+            eyebrow="Properties near you"
+            title={
+              <>
+                Discover properties <em>around</em> you.
+              </>
+            }
+            lead="Find your next home, closer to everything that matters."
+          />
+          <DiscoverySection listings={discoverable} />
+        </div>
       </section>
 
       <section className="section" aria-labelledby="way-title" style={{ paddingTop: "clamp(28px,3.5vw,44px)", paddingBottom: "clamp(16px,2.5vw,28px)" }}>
