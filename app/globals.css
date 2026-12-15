@@ -321,7 +321,7 @@ em, h1 em, h2 em, .display em {
 .h2 { font-size: clamp(0.8rem, 3.5vw, 2.2rem) !important; }
 .section-head .h2 { max-width: none; white-space: nowrap; }
 .page-hero h1 { font-size: clamp(0.7rem, 3.05vw, 2.3rem); max-width: none; white-space: nowrap; }
-@media (max-width: 699px) { .page-hero h1 { font-size: clamp(1.55rem, 7vw, 2rem); white-space: normal; line-height: 1.12; } }
+@media (max-width: 699px) { .page-hero h1, .page-hero h1.resale-title { font-size: clamp(1.3rem, 5.8vw, 1.7rem); white-space: normal; line-height: 1.15; max-width: none !important; text-wrap: wrap; } }
 .page-hero .page-hero__grid { row-gap: 6px; }
 .page-hero .page-hero__grid > * { grid-column: 1 / -1; }
 .clamp__text.lead { max-width: none; font-size: clamp(0.8rem, 0.7rem + 0.5vw, 1rem); }
@@ -3949,5 +3949,4 @@ html[data-theme="night"] {
 @media (prefers-reduced-motion: reduce) { .seg__thumb { transition: none; } .seg-panel { animation: none; } }
 
 /* Resale heading: one line from tablets up; on phones it is larger and wraps onto a second line */
-.page-hero h1.resale-title { max-width: none; font-size: clamp(0.7rem, 3.05vw, 2.3rem); white-space: nowrap; }
-@media (max-width: 699px) { .page-hero h1.resale-title { font-size: clamp(1.55rem, 7vw, 2rem); white-space: normal; line-height: 1.12; } }
+@media (min-width: 700px) { .page-hero h1.resale-title { max-width: none; font-size: clamp(0.7rem, 3.05vw, 2.3rem); white-space: nowrap; } }
