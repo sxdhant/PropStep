@@ -17,7 +17,7 @@ export default async function PropertiesPage() {
   const [listings, zonesFor, ...cityAreas] = await Promise.all([getListings(), zoneResolver(), ...SEARCH_CITIES.map((c) => areasIn(c))]);
   return (
     <>
-      <section className="page-hero" style={{ paddingTop: "calc(var(--header-h) + 8px)" }}>
+      <section className="page-hero">
         <div className="container">
           <Crumbs items={[["Home", "/"], ["Properties", "/properties/"]]} />
           <div className="page-hero__grid" style={{ rowGap: 6 }}>

@@ -17,7 +17,7 @@ export default async function ResalePage() {
 
   return (
     <>
-      <section className="page-hero" style={{ paddingTop: "calc(var(--header-h) + 8px)" }}>
+      <section className="page-hero">
         <div className="container">
           <Crumbs items={[["Home", "/"], ["Resale", "/resale/"]]} />
           <div className="page-hero__grid" style={{ rowGap: 6 }}>
