@@ -25,7 +25,7 @@ export default async function PropertiesPage() {
               <p className="eyebrow" style={{ marginTop: 20 }} data-reveal="">
                 Buy · Propstep Advisory
               </p>
-              <h1 className="h1" data-split="" style={{ fontSize: "clamp(0.7rem, 3.05vw, 2.3rem)", maxWidth: "none", whiteSpace: "nowrap" }}>
+              <h1 className="h1" data-split="">
                 <Split>
                   Your next address in <em>Bengaluru</em> checked and ready.
                 </Split>
