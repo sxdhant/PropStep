@@ -4048,3 +4048,7 @@ html[data-theme="night"] .ld-aside .form-card { border-color: rgba(143, 176, 234
   .ld-aside .consent, .ld-aside [class*="consent"] { font-size: 0.62rem; }
   .ld-aside form { gap: 8px; }
 }
+
+/* Advisor headshot in the avatar circle */
+.avatar--photo { overflow: hidden; background: var(--blue-100); }
+.avatar--photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 50%; }

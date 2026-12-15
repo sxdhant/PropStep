@@ -239,11 +239,24 @@ export async function CtaSection({ title, text, form }: { title?: ReactNode; tex
   );
 }
 
+/** Headshots in public/team/<first-last>.jpg (the same photos as the About page) */
+const TEAM_PHOTOS = new Set(["ankit-chhauda", "sahil-azad", "aaryan-singh-baghel"]);
+const teamPhoto = (name: string) => {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return TEAM_PHOTOS.has(slug) ? `/team/${slug}.jpg` : undefined;
+};
+
 export function AdvisorCard({ adv }: { adv: Advisor }) {
+  const photo = teamPhoto(adv.name);
   return (
     <div className="advisor">
-      <span className="avatar avatar--lg" aria-hidden="true">
-        {initials(adv.name)}
+      <span className={`avatar avatar--lg${photo ? " avatar--photo" : ""}`} aria-hidden={photo ? undefined : "true"}>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt={adv.name} width={72} height={72} loading="lazy" />
+        ) : (
+          initials(adv.name)
+        )}
       </span>
       <span>
         <b>{adv.name}</b>
