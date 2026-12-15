@@ -29,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 // crossfades between them. On phones (CSS, below 900px) a looping video plays instead of either photo.
 const HERO = { day: "/hero/villa-day", night: "/hero/villa-night" };
 const HERO_ALT = "A two-storey modern villa with timber screens, floor-to-ceiling glass and a long pool on a lawn";
-const HERO_VIDEO = "/hero/villa-mobile.mp4";
+const HERO_VIDEO_MOBILE = "/hero/villa-mobile.mp4";
+const HERO_VIDEO_DESKTOP = "/hero/villa-desktop.mp4";
 
 function HeroPhoto({ src, alt, priority }: { src: string; alt: string; priority: boolean }) {
   return (
@@ -91,7 +92,9 @@ export default async function Home() {
                   <HeroPhoto src={HERO.night} alt="" priority={false} />
                 </div>
                 {/* eslint-disable-next-line jsx-a11y/media-has-caption -- decorative background, aria-hidden */}
-                <video className="hero__video" src={HERO_VIDEO} autoPlay loop muted playsInline aria-hidden="true" />
+                <video className="hero__video hero__video--mobile" src={HERO_VIDEO_MOBILE} autoPlay loop muted playsInline aria-hidden="true" />
+                {/* eslint-disable-next-line jsx-a11y/media-has-caption -- decorative background, aria-hidden */}
+                <video className="hero__video hero__video--desktop" src={HERO_VIDEO_DESKTOP} autoPlay loop muted playsInline aria-hidden="true" />
                 <div className="hero__tint" aria-hidden="true" />
               </div>
             </div>
