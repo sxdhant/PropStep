@@ -42,15 +42,15 @@ export default function ResaleBrowser({ listings }: { listings: Listing[] }) {
   return (
     <section className="section" id="resale-list" style={{ paddingTop: "clamp(28px,4vw,44px)" }}>
       <div className="container">
-        <div className="chip-group" role="tablist" aria-label="Resale category" style={{ marginBottom: 20 }}>
+        <div className="seg" role="tablist" aria-label="Resale category" style={{ "--i": TABS.findIndex((t) => t.key === tab), "--n": TABS.length } as React.CSSProperties}>
+          <span className="seg__thumb" aria-hidden="true" />
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               role="tab"
-              className="chip"
+              className="seg__btn"
               aria-selected={tab === t.key}
-              aria-pressed={tab === t.key}
               onClick={() => {
                 setTab(t.key);
                 setLimit(PAGE);
@@ -78,7 +78,7 @@ export default function ResaleBrowser({ listings }: { listings: Listing[] }) {
           />
         </div>
         {items.length ? (
-          <div className="card-grid card-grid--3">
+          <div className="card-grid card-grid--3 seg-panel" key={tab}>
             {shown.map((l, i) => (
               <ListingCard key={l.slug} l={l} eager={i < 3} />
             ))}
