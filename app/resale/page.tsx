@@ -25,7 +25,7 @@ export default async function ResalePage() {
               <p className="eyebrow" style={{ marginTop: 20 }} data-reveal="">
                 Resale · Propstep Advisory
               </p>
-              <h1 className="h1" data-split="" style={{ fontSize: "clamp(0.62rem, 2.6vw, 1.95rem)", maxWidth: "none", whiteSpace: "nowrap" }}>
+              <h1 className="h1 resale-title" data-split="">
                 <Split>
                   Resale homes, commercial spaces &amp; plots in <em>Bengaluru</em>.
                 </Split>

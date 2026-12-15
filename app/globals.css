@@ -3946,3 +3946,7 @@ html[data-theme="night"] {
 @keyframes seg-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (max-width: 520px) { .seg__btn { font-size: 0.8125rem; padding: 0 4px; gap: 3px; } }
 @media (prefers-reduced-motion: reduce) { .seg__thumb { transition: none; } .seg-panel { animation: none; } }
+
+/* Resale heading: one line from tablets up; on phones it is larger and wraps onto a second line */
+.page-hero h1.resale-title { max-width: none; font-size: clamp(0.7rem, 3.05vw, 2.3rem); white-space: nowrap; }
+@media (max-width: 699px) { .page-hero h1.resale-title { font-size: clamp(1.55rem, 7vw, 2rem); white-space: normal; line-height: 1.12; } }
