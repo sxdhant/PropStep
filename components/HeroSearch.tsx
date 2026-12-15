@@ -169,7 +169,7 @@ export default function HeroSearch({ zones, areas, counts, listings }: Props) {
             <span>Search</span>
           </button>
         </form>
-        <div className={`hero-search-card__panel${showPanel ? " is-open" : ""}`} aria-hidden={!showPanel}>
+        <div className={`hero-search-card__panel${showPanel ? " is-open" : ""}`} aria-hidden={!showPanel} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}>
           <div className="hero-search-card__results" aria-live="polite">
             {found.length ? (
               <>

@@ -183,7 +183,7 @@ export default function PropertySearch({ listings, cities, zones, areas }: Props
               />
             </label>
             {suggest && typed ? (
-              <div className="prop-bar__suggest hero-search-card__results" aria-live="polite">
+              <div className="prop-bar__suggest hero-search-card__results" aria-live="polite" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}>
                 {found.length ? (
                   <>
                     <ul>
