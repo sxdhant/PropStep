@@ -3974,3 +3974,77 @@ html[data-theme="night"] .slot small { color: #dbe6fb; }
 .pd-user-marker::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: rgba(26, 115, 232, 0.22); border: 1px solid rgba(26, 115, 232, 0.5); }
 .pd-user-marker__dot { inset: 10px; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(26, 115, 232, 0.7), 0 2px 8px rgba(14, 23, 38, 0.5); }
 .pd-user-marker::after { content: "You"; position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); padding: 1px 7px; border-radius: 999px; background: #1a73e8; color: #fff; font-size: 0.6875rem; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 4px rgba(14, 23, 38, 0.4); }
+
+/* Property page, desktop: the enquiry card is compact and pinned beside the scrolling details, so it fits the screen */
+@media (min-width: 1000px) {
+  .ld-layout { grid-template-columns: 1fr 340px; gap: 56px; }
+  .ld-aside { top: calc(var(--header-h) + 12px); max-height: calc(100vh - var(--header-h) - 24px); overflow-y: auto; scrollbar-width: none; align-self: start; }
+  .ld-aside::-webkit-scrollbar { display: none; }
+  .ld-aside .form-card { padding: 16px 18px; }
+  .ld-aside .form-card h2, .ld-aside .form-card h3 { font-size: 1.15rem; }
+  .ld-aside .advisor { gap: 10px; }
+  .ld-aside .advisor span { font-size: 0.75rem; line-height: 1.3; }
+  .ld-aside .btn-row { margin: 10px 0 12px !important; }
+  .ld-aside .field { gap: 4px; }
+  .ld-aside .field > label, .ld-aside .field legend { font-size: 0.78rem; }
+  .ld-aside .input, .ld-aside .field select, .ld-aside .field textarea { min-height: 40px; padding: 8px 12px; font-size: 0.875rem; }
+  .ld-aside form { gap: 10px; }
+  .ld-aside .form-card .btn:not(.btn--sm) { min-height: 44px; }
+  .ld-aside .consent, .ld-aside [class*="consent"] { font-size: 0.72rem; line-height: 1.35; }
+}
+
+/* Enquiry card: a little smaller still */
+@media (min-width: 1000px) {
+  .ld-layout { grid-template-columns: 1fr 310px; gap: 48px; }
+  .ld-aside .form-card { padding: 12px 14px; }
+  .ld-aside .form-card h2, .ld-aside .form-card h3 { font-size: 1.02rem; }
+  .ld-aside .advisor .avatar, .ld-aside .advisor > :first-child { width: 44px; height: 44px; flex: none; }
+  .ld-aside .advisor b { font-size: 0.85rem; }
+  .ld-aside .advisor span { font-size: 0.7rem; }
+  .ld-aside .btn-row { margin: 8px 0 8px !important; }
+  .ld-aside .btn-row .btn { min-height: 34px; font-size: 0.8rem; }
+  .ld-aside .field { gap: 3px; }
+  .ld-aside .field > label, .ld-aside .field legend { font-size: 0.72rem; }
+  .ld-aside .input, .ld-aside .field select, .ld-aside .field textarea { min-height: 34px; padding: 5px 10px; font-size: 0.8rem; }
+  .ld-aside form { gap: 7px; }
+  .ld-aside .form-card .btn:not(.btn--sm) { min-height: 38px; font-size: 0.85rem; }
+  .ld-aside .consent, .ld-aside [class*="consent"] { font-size: 0.66rem; line-height: 1.3; }
+}
+
+/* Enquiry card: lifted, 3D look; slimmer submit button */
+@media (min-width: 1000px) {
+  .ld-aside .form-card {
+    border: 1px solid rgba(15, 36, 70, 0.1);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--paper-2, var(--surface)) 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 4px rgba(15, 36, 70, 0.08), 0 14px 28px -8px rgba(15, 36, 70, 0.28), 0 34px 60px -20px rgba(15, 36, 70, 0.3);
+    transform: perspective(1200px) rotateY(-2deg);
+    transform-origin: left center;
+  }
+  .ld-aside .input, .ld-aside .field select { box-shadow: inset 0 1px 3px rgba(15, 36, 70, 0.1); }
+  .ld-aside .form-card .btn:not(.btn--sm) { min-height: 32px; padding-block: 0; font-size: 0.8rem; box-shadow: 0 6px 12px -4px rgba(15, 36, 70, 0.45), 0 1px 0 rgba(255, 255, 255, 0.25) inset; }
+}
+html[data-theme="night"] .ld-aside .form-card { border-color: rgba(143, 176, 234, 0.18); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 30px -8px rgba(0, 0, 0, 0.7), 0 34px 60px -20px rgba(0, 0, 0, 0.6); }
+
+/* let the shadow show; only scroll inside the card on very short windows */
+@media (min-width: 1000px) {
+  .ld-aside { overflow: visible; max-height: none; }
+  .ld-aside .form-card { transform: none; }
+}
+@media (min-width: 1000px) and (max-height: 520px) {
+  .ld-aside { overflow-y: auto; max-height: calc(100vh - var(--header-h) - 24px); padding: 0 24px 24px 0; }
+}
+
+/* Enquiry card: roomier padding, slightly smaller contents */
+@media (min-width: 1000px) {
+  .ld-aside .form-card { padding: 20px 22px; }
+  .ld-aside .advisor .avatar, .ld-aside .advisor > :first-child { width: 38px; height: 38px; }
+  .ld-aside .advisor b { font-size: 0.8rem; }
+  .ld-aside .advisor span { font-size: 0.66rem; }
+  .ld-aside .btn-row .btn { min-height: 30px; font-size: 0.74rem; }
+  .ld-aside .form-card h2, .ld-aside .form-card h3 { font-size: 0.95rem; }
+  .ld-aside .field > label, .ld-aside .field legend { font-size: 0.68rem; }
+  .ld-aside .input, .ld-aside .field select, .ld-aside .field textarea { min-height: 30px; padding: 4px 9px; font-size: 0.74rem; }
+  .ld-aside .form-card .btn:not(.btn--sm) { min-height: 30px; font-size: 0.76rem; }
+  .ld-aside .consent, .ld-aside [class*="consent"] { font-size: 0.62rem; }
+  .ld-aside form { gap: 8px; }
+}

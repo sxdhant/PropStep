@@ -651,7 +651,7 @@ export function EnquiryForm({ prefix, phone, subject, title = "Talk to an adviso
         />
       ) : null}
       <TextField id={`${prefix}-name`} label="Full name" name="name" required dataLabel="full name" autoComplete="name" />
-      <PhoneField id={`${prefix}-phone`} hint="We’ll call or WhatsApp you from our Bengaluru office." />
+      <PhoneField id={`${prefix}-phone`} hint={compact ? undefined : "We’ll call or WhatsApp you from our Bengaluru office."} />
       <TextField id={`${prefix}-email`} label="Email" name="email" type="email" dataLabel="email address" autoComplete="email" />
       {compact ? null : <TextArea id={`${prefix}-msg`} label="Message" name="message" placeholder="Budget, preferred localities, timelines — anything that helps." />}
       <ConsentField id={`${prefix}-consent`} />
