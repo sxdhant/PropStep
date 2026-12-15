@@ -1,7 +1,7 @@
 /**
  * Best-effort notifications. A failure here is logged but never loses a lead: the database row is the record.
  *   ENQUIRY_WEBHOOK_URL  forward every lead as JSON (Zapier/Make, CRM, Slack workflow)
- *   RESEND_API_KEY + MAIL_FROM  send emails (newsletter confirmation, team alerts to NOTIFY_EMAIL)
+ *   RESEND_API_KEY + MAIL_FROM  send emails (newsletter confirmation, team alerts to NOTIFY_EMAIL, comma-separated for several recipients)
  */
 export async function forwardToWebhook(payload: Record<string, unknown>) {
   const hook = process.env.ENQUIRY_WEBHOOK_URL;
@@ -46,7 +46,7 @@ export async function forwardToCrm(lead: { name: string; phone: string; email?: 
 
 export const mailEnabled = () => !!process.env.RESEND_API_KEY && !!process.env.MAIL_FROM;
 
-export async function sendMail(to: string, subject: string, html: string) {
+export async function sendMail(to: string | string[], subject: string, html: string) {
   if (!mailEnabled()) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -67,8 +67,9 @@ export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&
 
 /** Alert the team about a new lead (email, if configured) */
 export async function alertTeam(title: string, fields: Record<string, string | undefined>) {
-  const to = process.env.NOTIFY_EMAIL;
-  if (!to) return;
+  // NOTIFY_EMAIL may hold several addresses, comma-separated
+  const to = (process.env.NOTIFY_EMAIL ?? "").split(",").map((e) => e.trim()).filter(Boolean);
+  if (!to.length) return;
   const rows = Object.entries(fields)
     .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0"><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v!)}</td></tr>`)
