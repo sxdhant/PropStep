@@ -3963,3 +3963,7 @@ html[data-theme="night"] .amen li { color: var(--ink); }
 html[data-theme="night"] .conn li em { color: var(--blue-700); }
 html[data-theme="night"] .slot input:checked + span small,
 html[data-theme="night"] .slot small { color: #dbe6fb; }
+
+/* Zone pop-up: smaller zone names on the map */
+.zone-map-modal .zone-map__label { font-size: 11px; }
+.zone-map-modal .zone-map__label--central { font-size: 9px; }
