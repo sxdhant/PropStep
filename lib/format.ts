@@ -1,3 +1,4 @@
+import { resaleCategory } from "./budgets";
 /** Indian digit grouping: 1234567 → "12,34,567"; with `decimals`, 1234.5 → "1,234.5" (fixed places). */
 export function inrGroup(n: number, decimals = 0): string {
   const [whole, frac] = n.toFixed(decimals).split(".");
@@ -54,4 +55,10 @@ export function truncate(s: string, max: number): string {
 }
 
 /** Where a listing's own page lives: resale listings are under /resale/, new projects under /properties/ */
-export const listingPath = (l: { slug: string; intent?: string }) => `/${l.intent === "resale" ? "resale" : "properties"}/${l.slug}/`;
+export const isRent = (l: { intent?: string }) => l.intent === "rent";
+/** The price as shown: a rent is per month ("₹85,000 / month") */
+export const priceText = (l: { intent?: string; price_label: string }) => (isRent(l) && !/month|\/|\bpm\b/i.test(l.price_label) ? `${l.price_label} / month` : l.price_label);
+export const listingPath = (l: { slug: string; intent?: string; type?: string }) => {
+  const commercial = l.intent === "resale" && resaleCategory(l.type ?? "") === "commercial";
+  return `/${commercial ? "commercial" : l.intent === "resale" ? "resale" : "properties"}/${l.slug}/`;
+};

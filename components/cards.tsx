@@ -3,8 +3,8 @@ import type { CSSProperties, ReactNode } from "react";
 import Icon, { type IconName } from "./Icon";
 import { Photo } from "./primitives";
 import { PerspectiveFlipCard } from "./ui/card-14";
-import { BADGE_TONE_CLASS, resolveBadges } from "@/lib/budgets";
-import { inrGroup, listingPath } from "@/lib/format";
+import { BADGE_TONE_CLASS, resaleCategory, resolveBadges } from "@/lib/budgets";
+import { inrGroup, isRent, listingPath, priceText } from "@/lib/format";
 import { articleDate, type Article } from "@/lib/articles";
 import type { Listing, Locality } from "@/lib/types";
 
@@ -49,6 +49,8 @@ export function BadgeTags({ l }: { l: Pick<Listing, "badge" | "badges"> }) {
 type ListingCardProps = { l: Listing; reveal?: boolean; hidden?: boolean; className?: string; eager?: boolean };
 
 export function ListingCard({ l, reveal = true, hidden, className, eager = false }: ListingCardProps) {
+  const rent = isRent(l);
+  const commercial = l.intent !== "buy" && resaleCategory(l.type) === "commercial";
   return (
     <article
       className={`l-card${className ? ` ${className}` : ""}`}
@@ -58,8 +60,9 @@ export function ListingCard({ l, reveal = true, hidden, className, eager = false
     >
       <div className="media">
         <Photo id={l.images[0].id} alt={l.images[0].alt} ratio={[3, 2]} sizes="(min-width: 1000px) 30vw, (min-width: 640px) 46vw, 92vw" eager={eager} />
-        {(l.badges ?? resolveBadges(l.badge)).length ? (
+        {commercial || (l.badges ?? resolveBadges(l.badge)).length ? (
           <div className="l-card__tags">
+            {commercial ? <span className={`tag ${rent ? "tag--blue" : "tag--accent"}`}>{rent ? "For rent" : "For sale"}</span> : null}
             <BadgeTags l={l} />
           </div>
         ) : null}
@@ -89,9 +92,9 @@ export function ListingCard({ l, reveal = true, hidden, className, eager = false
             </p>
           </div>
           <div className="l-card__cost">
-            {l.price ? <span className="l-card__from">Starting from</span> : null}
-            <p className="l-card__price">{l.price_label}<sup>*</sup></p>
-            {l.price && l.price_psf ? <span className="l-card__psf">₹{inrGroup(l.price_psf)} per sq ft</span> : null}
+            {l.price ? <span className="l-card__from">{rent ? "Rent" : "Starting from"}</span> : null}
+            <p className="l-card__price">{priceText(l)}{rent ? null : <sup>*</sup>}</p>
+            {l.price && l.price_psf ? <span className="l-card__psf">₹{inrGroup(l.price_psf)} per sq ft{rent ? " / month" : ""}</span> : null}
           </div>
         </div>
         <ListingFacts l={l} />

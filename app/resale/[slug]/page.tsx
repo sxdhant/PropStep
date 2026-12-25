@@ -7,8 +7,8 @@ export const generateStaticParams = async () => (await getResaleListings()).map(
 
 type Params = { params: Promise<{ slug: string }> };
 
-export const generateMetadata = async ({ params }: Params): Promise<Metadata> => listingMetadata((await params).slug, true);
+export const generateMetadata = async ({ params }: Params): Promise<Metadata> => listingMetadata((await params).slug, "resale");
 
 export default async function ResaleListingPage({ params }: Params) {
-  return <ListingDetail slug={(await params).slug} resale />;
+  return <ListingDetail slug={(await params).slug} section="resale" />;
 }

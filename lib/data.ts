@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { canonicalType, resolveBadges, type BadgeDef } from "./budgets";
+import { canonicalType, resaleCategory, resolveBadges, type BadgeDef } from "./budgets";
 import { cache } from "react";
 import { db } from "./db";
 import * as fallback from "./content";
@@ -90,7 +90,7 @@ const queryListings = () =>
 
 const queryResale = () =>
   db.listing.findMany({
-    where: { status: "PUBLISHED", intent: "resale" },
+    where: { status: "PUBLISHED", intent: { in: ["resale", "rent"] } },
     include: { advisor: true, localityRef: { select: { slug: true } } },
     orderBy: [{ postedAt: "desc" }, { slug: "asc" }],
   });
@@ -146,7 +146,7 @@ const loadResale = cached(
     const defs = Array.isArray(setting?.value) ? (setting.value as BadgeDef[]) : undefined;
     return rows.map((r) => toListing(r, defs));
   },
-  "resale",
+  "resale-rent",
   TAGS.listings,
 );
 const loadSite = cached(
@@ -178,12 +178,17 @@ async function fromDb<T>(load: () => Promise<T>): Promise<T> {
 // React cache() dedupes repeat calls within one render
 export const getSite = cache(() => fromDb(loadSite));
 export const getListings = cache(() => fromDb(loadListings));
-export const getResaleListings = cache(() => fromDb(loadResale));
+const getAllResale = cache(() => fromDb(loadResale));
+/** Resale homes and plots (the /resale/ pages) */
+export const getResaleListings = cache(async () => (await getAllResale()).filter((l) => l.intent === "resale" && resaleCategory(l.type) !== "commercial"));
+/** Commercial spaces — offices, shops, warehouses, showrooms (the /commercial/ pages) */
+export const getCommercialListings = cache(async () => (await getAllResale()).filter((l) => resaleCategory(l.type) === "commercial"));
 export const getLocalities = cache(() => fromDb(loadLocalities));
 const getAreas = cache(() => fromDb(loadAreas));
 
 export const getListing = async (slug: string) => (await getListings()).find((l) => l.slug === slug);
 export const getResaleListing = async (slug: string) => (await getResaleListings()).find((l) => l.slug === slug);
+export const getCommercialListing = async (slug: string) => (await getCommercialListings()).find((l) => l.slug === slug);
 /**
  * Published listings with a resolved map pin, for "Explore properties near me". Reuses the same cached
  * `getListings()` call (already scoped to published/buy listings) and just filters out the ones without

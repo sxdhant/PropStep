@@ -8,9 +8,9 @@ import { AdvisorCard } from "@/components/blocks";
 import { BadgeTags, ListingCard } from "@/components/cards";
 import { EnquiryForm } from "@/components/forms";
 import { Crumbs, JsonLd, SectionHead } from "@/components/primitives";
-import { getListing, getListings, getLocalities, getResaleListing, getResaleListings, getPhoneProps, getSite, SITE_URL } from "@/lib/data";
+import { getListing, getListings, getLocalities, getCommercialListing, getCommercialListings, getResaleListing, getResaleListings, getPhoneProps, getSite, SITE_URL } from "@/lib/data";
 import { resolveBadges } from "@/lib/budgets";
-import { area1, inrGroup, inrShort, truncate, waLink } from "@/lib/format";
+import { area1, inrGroup, inrShort, isRent, priceText, truncate, waLink } from "@/lib/format";
 import { photoUrl } from "@/lib/img";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,11 +24,15 @@ function floorplan3d(slug: string) {
   return ext ? `/floorplans/${slug}-3d.${ext}` : undefined;
 }
 
-const base = (resale: boolean) => (resale ? "/resale/" : "/properties/");
+export type Section = "properties" | "resale" | "commercial";
+const base = (s: Section) => `/${s}/`;
+const NAME: Record<Section, string> = { properties: "Properties", resale: "Resale", commercial: "Commercial" };
+const loadOne = (s: Section, slug: string) => (s === "commercial" ? getCommercialListing(slug) : s === "resale" ? getResaleListing(slug) : getListing(slug));
+const loadAll = (s: Section) => (s === "commercial" ? getCommercialListings() : s === "resale" ? getResaleListings() : getListings());
 
 /** Shared by /properties/[slug]/ (new projects) and /resale/[slug]/ (resale) */
-export async function listingMetadata(slug: string, resale = false): Promise<Metadata> {
-  const l = await (resale ? getResaleListing(slug) : getListing(slug));
+export async function listingMetadata(slug: string, section: Section = "properties"): Promise<Metadata> {
+  const l = await loadOne(section, slug);
   if (!l) return {};
   // Some listing titles already name the locality (e.g. a street-named locality repeated from the title) — don't repeat it
   const titleLoc = l.title.includes(l.locality) ? "" : `, ${l.locality}`;
@@ -38,16 +42,16 @@ export async function listingMetadata(slug: string, resale = false): Promise<Met
   return {
     title: `${l.title}${titleLoc} — ${l.price_label}`,
     description: `${truncate(l.summary, 155 - facts.length)}${facts}`,
-    alternates: { canonical: `${base(resale)}${l.slug}/` },
+    alternates: { canonical: `${base(section)}${l.slug}/` },
     openGraph: { images: [photoUrl(l.images[0].id, 1200, [1200, 630], 75)] },
   };
 }
 
-export default async function ListingDetail({ slug, resale = false }: { slug: string; resale?: boolean }) {
-  const l = await (resale ? getResaleListing(slug) : getListing(slug));
+export default async function ListingDetail({ slug, section = "properties" }: { slug: string; section?: Section }) {
+  const l = await loadOne(section, slug);
   if (!l) notFound();
-  const root = base(resale);
-  const [site, listings, localities, phoneProps] = await Promise.all([getSite(), resale ? getResaleListings() : getListings(), getLocalities(), getPhoneProps()]);
+  const root = base(section);
+  const [site, listings, localities, phoneProps] = await Promise.all([getSite(), loadAll(section), getLocalities(), getPhoneProps()]);
   const adv = site.advisors[l.advisor];
   const project = l.project ?? l.title;
   const configs = l.configs?.length ? l.configs : l.bhk ? [l.bhk] : [];
@@ -55,7 +59,7 @@ export default async function ListingDetail({ slug, resale = false }: { slug: st
   const lo = l.area_min ?? l.area;
   const hi = l.area_max ?? l.area;
   const prices = units.map((u) => u.price);
-  const priceRange = prices.length > 1 ? `${inrShort(Math.min(...prices))} - ${inrShort(Math.max(...prices))}` : l.price_label;
+  const priceRange = prices.length > 1 ? `${inrShort(Math.min(...prices))} - ${inrShort(Math.max(...prices))}` : priceText(l);
   const loc = l.locality_slug ? localities.find((x) => x.slug === l.locality_slug) : undefined;
   const others = listings.filter((x) => x.slug !== l.slug);
   const sameDev = l.developer ? others.filter((x) => x.developer === l.developer) : [];
@@ -65,6 +69,8 @@ export default async function ListingDetail({ slug, resale = false }: { slug: st
   // The advisor's own number when they have one, otherwise the company line
   const callHref = adv?.phone ?? site.phone_href;
   const wa = waLink(adv?.phone ? adv.phone.replace(/\D/g, "") : site.whatsapp, `Hi Propstep, I'm interested in ${l.title} in ${l.locality} (${l.price_label}).`);
+  const rent = isRent(l);
+  const commercial = section === "commercial";
   const configText = configs.length > 1 ? `${configs.slice(0, -1).join(", ")} & ${configs[configs.length - 1]}` : String(configs[0] ?? "");
   // Anything the admin left empty is simply not shown
   const config = ([
@@ -75,7 +81,8 @@ export default async function ListingDetail({ slug, resale = false }: { slug: st
     ["layers", "Total area", l.total_area ?? ""],
     ["building", "Number of towers", l.towers ? inrGroup(l.towers) : ""],
     ["home", "Structure", l.structure ?? ""],
-    ["rupee", "Price range", l.price ? priceRange : ""],
+    ["key", "Available for", commercial ? (rent ? "Rent" : "Sale") : ""],
+    ["rupee", rent ? "Monthly rent" : "Price range", l.price ? priceRange : ""],
     ["key", "Possession", l.possession ?? ""],
   ] as [IconName, string, string][]).filter((r) => r[2].trim());
   const about = ([
@@ -96,17 +103,18 @@ export default async function ListingDetail({ slug, resale = false }: { slug: st
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-            { "@type": "ListItem", position: 2, name: resale ? "Resale" : "Properties", item: `${SITE_URL}${root}` },
+            { "@type": "ListItem", position: 2, name: NAME[section], item: `${SITE_URL}${root}` },
             { "@type": "ListItem", position: 3, name: l.title, item: `${SITE_URL}${root}${l.slug}/` },
           ],
         }}
       />
       <section className="pd-hero">
         <div className="container">
-          <Crumbs items={[["Home", "/"], [resale ? "Resale" : "Properties", root], [project, `${root}${l.slug}/`]]} />
+          <Crumbs items={[["Home", "/"], [NAME[section], root], [project, `${root}${l.slug}/`]]} />
           <div className="pd-intro">
-            {(l.badges ?? resolveBadges(l.badge)).length ? (
+            {commercial || (l.badges ?? resolveBadges(l.badge)).length ? (
               <div className="chip-group" data-reveal="">
+                {commercial ? <span className={`tag ${rent ? "tag--blue" : "tag--accent"}`}>{rent ? "For rent" : "For sale"}</span> : null}
                 <BadgeTags l={l} />
               </div>
             ) : null}
@@ -264,7 +272,7 @@ export default async function ListingDetail({ slug, resale = false }: { slug: st
               </div>
             </div>
 
-            {l.price > 0 ? (
+            {l.price > 0 && !rent ? (
               <div className="pd-sec">
                 <h2 className="h3" data-reveal="">EMI calculator</h2>
                 <EmiCalculator price={l.price} heading="What would the EMI be?" />

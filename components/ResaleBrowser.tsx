@@ -8,10 +8,17 @@ import { ListingCard } from "./cards";
 import { resaleCategory, type ResaleCategory } from "@/lib/budgets";
 import type { Listing } from "@/lib/types";
 
-const TABS: { key: ResaleCategory; label: string; empty: string }[] = [
-  { key: "residential", label: "Residential", empty: "No resale homes listed right now." },
-  { key: "commercial", label: "Commercial", empty: "No commercial properties listed right now." },
-  { key: "plots", label: "Plots", empty: "No plots listed right now." },
+type Tab = { key: string; label: string; empty: string; test: (l: Listing) => boolean };
+const cat = (c: ResaleCategory) => (l: Listing) => resaleCategory(l.type) === c;
+const CATEGORY_TABS: Tab[] = [
+  { key: "residential", label: "Residential", empty: "No resale homes listed right now.", test: cat("residential") },
+  { key: "commercial", label: "Commercial", empty: "No commercial properties listed right now.", test: cat("commercial") },
+  { key: "plots", label: "Plots", empty: "No plots listed right now.", test: cat("plots") },
+];
+/** The Commercial page switches between what is for sale and what is for rent */
+const PURPOSE_TABS: Tab[] = [
+  { key: "sale", label: "For sale", empty: "No commercial spaces for sale right now.", test: (l) => l.intent !== "rent" },
+  { key: "rent", label: "For rent", empty: "No commercial spaces for rent right now.", test: (l) => l.intent === "rent" },
 ];
 
 const SORTS = [
@@ -25,24 +32,26 @@ const SORTS = [
 const PAGE = 9;
 
 /** Resale listings: Residential / Commercial / Plots chips, sort, a grid like /properties/, and "Show more" for long lists */
-export default function ResaleBrowser({ listings }: { listings: Listing[] }) {
-  const [tab, setTab] = useState<ResaleCategory>(() => TABS.find((t) => listings.some((l) => resaleCategory(l.type) === t.key))?.key ?? "residential");
+export default function ResaleBrowser({ listings, categories = ["residential", "commercial", "plots"], purpose = false, id = "resale-list" }: { listings: Listing[]; categories?: ResaleCategory[]; /** Tabs are For sale / For rent instead of categories */ purpose?: boolean; id?: string }) {
+  const TABS = purpose ? PURPOSE_TABS : CATEGORY_TABS.filter((t) => categories.includes(t.key as ResaleCategory));
+  const [tab, setTab] = useState<string>(() => TABS.find((t) => listings.some(t.test))?.key ?? TABS[0].key);
   const [sort, setSort] = useState("recommended");
   const [limit, setLimit] = useState(PAGE);
 
-  const counts = Object.fromEntries(TABS.map((t) => [t.key, listings.filter((l) => resaleCategory(l.type) === t.key).length]));
-  const items = listings.filter((l) => resaleCategory(l.type) === tab);
+  const counts = Object.fromEntries(TABS.map((t) => [t.key, listings.filter(t.test).length]));
+  const current = TABS.find((t) => t.key === tab)!;
+  const items = listings.filter(current.test);
   if (sort === "price-asc") items.sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") items.sort((a, b) => b.price - a.price);
   else if (sort === "newest") items.sort((a, b) => b.posted.localeCompare(a.posted));
   else if (sort === "area-desc") items.sort((a, b) => b.area - a.area);
   const shown = items.slice(0, limit);
-  const current = TABS.find((t) => t.key === tab)!;
 
   return (
-    <section className="section" id="resale-list" style={{ paddingTop: "clamp(28px,4vw,44px)" }}>
+    <section className="section" id={id} style={{ paddingTop: "clamp(28px,4vw,44px)" }}>
       <div className="container">
-        <div className="seg" role="tablist" aria-label="Resale category" style={{ "--i": TABS.findIndex((t) => t.key === tab), "--n": TABS.length } as React.CSSProperties}>
+        {TABS.length > 1 ? (
+        <div className="seg" role="tablist" aria-label={purpose ? "For sale or for rent" : "Category"} style={{ "--i": TABS.findIndex((t) => t.key === tab), "--n": TABS.length } as React.CSSProperties}>
           <span className="seg__thumb" aria-hidden="true" />
           {TABS.map((t) => (
             <button
@@ -60,6 +69,7 @@ export default function ResaleBrowser({ listings }: { listings: Listing[] }) {
             </button>
           ))}
         </div>
+        ) : null}
         <div className="results-bar">
           <div className="results-bar__meta">
             <p className="results-meta" aria-live="polite">

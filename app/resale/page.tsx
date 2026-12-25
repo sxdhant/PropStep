@@ -8,7 +8,7 @@ import { getResaleListings } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Resale properties in Bengaluru",
-  description: "Resale homes, commercial spaces and plots in Bengaluru, each legally checked and visited by a Propstep advisor.",
+  description: "Resale homes and plots in Bengaluru, each legally checked and visited by a Propstep advisor.",
   alternates: { canonical: "/resale/" },
 };
 
@@ -27,20 +27,20 @@ export default async function ResalePage() {
               </p>
               <h1 className="h1 resale-title" data-split="">
                 <Split>
-                  Resale homes, commercial spaces &amp; plots in <em>Bengaluru</em>.
+                  Resale homes &amp; plots in <em>Bengaluru</em>.
                 </Split>
               </h1>
             </div>
             <div style={{ gridColumn: "1 / -1" }}>
               <ClampText className="lead" style={{ fontSize: "clamp(0.85rem, 1.1vw, 1rem)" }}>
-                Resale homes, commercial spaces and plots from across the market — each one legally checked and visited by an advisor before it’s listed. Looking for something specific? Our advisors see new stock before it goes online.
+                Resale homes and plots from across the market — each one legally checked and visited by an advisor before it’s listed. Looking for something specific? Our advisors see new stock before it goes online.
               </ClampText>
             </div>
           </div>
         </div>
       </section>
 
-      <ResaleBrowser listings={listings} />
+      <ResaleBrowser listings={listings} categories={["residential", "plots"]} />
 
       <section className="section" style={{ paddingBlock: "clamp(32px,4vw,52px)" }}>
         <div className="container">

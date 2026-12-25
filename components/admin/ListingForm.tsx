@@ -8,6 +8,7 @@ import Select from "./Select";
 import { fmtPriceLabel, inrShort } from "@/lib/format";
 import { Alert, api, Field, Problems, uploadImage, useLoad } from "./ui";
 import LocationPicker from "./LocationPicker";
+import { listingPath } from "@/lib/format";
 
 type Img = { id: string; alt: string };
 type PlaceRow = { icon: string; place: string; time: string };
@@ -417,7 +418,7 @@ export default function ListingForm({ id }: { id?: string }) {
             ← All listings
           </a>
           {idRef.current && f.status === "PUBLISHED" ? (
-            <a className="a-btn" href={`/${f.intent === "resale" ? "resale" : "properties"}/${f.slug}/`} target="_blank" rel="noopener">
+            <a className="a-btn" href={listingPath(f)} target="_blank" rel="noopener">
               View on website ↗
             </a>
           ) : null}
@@ -465,8 +466,8 @@ export default function ListingForm({ id }: { id?: string }) {
             </div>
           </Field>
           <Field label="Project name (large heading)" name="project" error={err("project")} hint="Falls back to the title if empty"><input {...bind("project")} /></Field>
-          <Field label="Listing category" name="intent" error={err("intent")} hint="Resale listings appear on the Resale page, not in New projects">
-            <Select label="Listing category" value={f.intent} onChange={(v) => set("intent", v)} options={[["buy", "New project"], ["resale", "Resale"]]} />
+          <Field label="Listing category" name="intent" error={err("intent")} hint="Resale and rent listings are not in New projects. Offices, shops, warehouses and showrooms appear on the Commercial page (for sale or for rent), everything else on the Resale page. For rent: type the monthly rent as the price">
+            <Select label="Listing category" value={f.intent} onChange={(v) => set("intent", v)} options={[["buy", "New project"], ["resale", "Resale / for sale"], ["rent", "For rent (commercial)"]]} />
           </Field>
           <Field label="Property type *" name="type" error={err("type")}>
             <Select label="Type" value={f.type} onChange={(v) => set("type", v)} options={[...PROPERTY_TYPES, ...(f.type && !PROPERTY_TYPES.includes(f.type) ? [f.type] : [])].map((t) => [t, t] as [string, string])} />
