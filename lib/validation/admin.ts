@@ -75,6 +75,7 @@ export const listingInput = z
       .max(20)
       .optional(),
     floorplan: optText(500),
+    masterPlan: optText(500),
     connectingRoad: optText(160),
     summary: draftText(400),
     description: draftText(6000),

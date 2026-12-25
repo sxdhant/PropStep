@@ -214,6 +214,19 @@ export default async function ListingDetail({ slug, section = "properties" }: { 
               </div>
             ) : null}
 
+            {l.masterPlan ? (
+              <div className="pd-sec">
+                <h2 className="h3" data-reveal="">{project} master plan</h2>
+                <figure className="masterplan" data-reveal="">
+                  <a href={l.masterPlan} target="_blank" rel="noopener noreferrer" title="Open the full-size master plan">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={l.masterPlan} alt={`${project} master plan`} loading="lazy" />
+                  </a>
+                  <figcaption>Tap the plan to open it full size. Illustrative layout, subject to the final approved drawings.</figcaption>
+                </figure>
+              </div>
+            ) : null}
+
             {l.amenities?.length ? (
               <div className="pd-sec pd-sec--tight">
                 <h2 className="h3" data-reveal="">Amenities</h2>

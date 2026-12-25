@@ -36,6 +36,8 @@ export type Project = {
   possession: string;
   /** Path to the floor-plan image in /public; the Floor plan section is left out when empty */
   floorplan?: string;
+  /** Path to the master-plan (site layout) image; the Master plan section is left out when empty */
+  masterPlan?: string;
   land: string;
   units: string;
   open_space: string;
@@ -81,6 +83,8 @@ export type Listing = {
   possession: string;
   /** Path to the floor-plan image in /public; the Floor plan section is left out when empty */
   floorplan?: string;
+  /** Path to the master-plan (site layout) image; the Master plan section is left out when empty */
+  masterPlan?: string;
   /** The sizes on offer, each with its starting price: they fill the Price list and the Floor plans tabs */
   /** label: what the admin typed (e.g. "3 BHK Apartment"); psf: price per sq ft when entered */
   unit_types?: { label: string; bhk: number; area: number; price: number; psf?: number; floorplan?: string }[];

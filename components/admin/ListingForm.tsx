@@ -23,7 +23,7 @@ type State = {
   hotSelling: boolean; handpicked: boolean;
   pricePerSqft: string; priceTouched: boolean; labelTouched: boolean; mapUrl: string; latitude: string; longitude: string;
   price: string; priceLabel: string; units: string; totalArea: string; towers: string; structure: string; areaMin: string; areaMax: string; configs: string;
-  possession: string; rera: string; badges: string[]; connectingRoad: string; floorplan: string; postedAt: string;
+  possession: string; rera: string; badges: string[]; connectingRoad: string; floorplan: string; masterPlan: string; postedAt: string;
   summary: string; description: string; notes: string[]; features: string[]; images: Img[];
   unitRows: UnitRow[]; amenityRows: AmenityRow[]; placeRows: PlaceRow[];
 };
@@ -33,7 +33,7 @@ const blank: State = {
   hotSelling: false, handpicked: false,
   pricePerSqft: "", priceTouched: false, labelTouched: false, mapUrl: "", latitude: "", longitude: "",
   price: "", priceLabel: "", units: "", totalArea: "", towers: "", structure: "", areaMin: "", areaMax: "", configs: "",
-  possession: "", rera: "", badges: [], connectingRoad: "", floorplan: "", postedAt: "",
+  possession: "", rera: "", badges: [], connectingRoad: "", floorplan: "", masterPlan: "", postedAt: "",
   summary: "", description: "", notes: [], features: [], images: [], unitRows: [], amenityRows: [], placeRows: [],
 };
 
@@ -117,7 +117,7 @@ function buildBody(f: State, status: State["status"], lenient = false) {
     price: num(f.price), priceLabel: f.priceLabel, units: num(f.units), totalArea: num(f.totalArea) != null && Number(f.totalArea) > 0 ? `${Number(f.totalArea).toFixed(1)} Acres` : "", towers: num(f.towers), structure: f.structure,
     areaMin: num(f.areaMin), areaMax: num(f.areaMax),
     configs: f.configs.trim() ? (f.configs.match(/\d+/g) ?? []).map(Number) : undefined,
-    possession: f.possession, rera: f.rera, badge: f.badges.join(", "), connectingRoad: f.connectingRoad, floorplan: f.floorplan,
+    possession: f.possession, rera: f.rera, badge: f.badges.join(", "), connectingRoad: f.connectingRoad, floorplan: f.floorplan, masterPlan: f.masterPlan,
     postedAt: f.postedAt || undefined, summary: f.summary, description: f.description,
     features: f.features, notes: f.notes.map((s) => s.trim()).filter(Boolean), images: f.images, unitTypes, amenities, connectivity,
   };
@@ -188,7 +188,7 @@ export default function ListingForm({ id }: { id?: string }) {
       price: Number(l.price) ? s("price") : "", priceLabel: s("priceLabel"), units: s("units"), totalArea: (s("totalArea").match(/[\d.]+/)?.[0] ?? ""), towers: s("towers"), structure: s("structure"), areaMin: s("areaMin") || s("area"),
       areaMax: s("areaMax"), configs: (((l.configs as number[]) ?? []).length ? (l.configs as number[]) : Number(l.bhk) ? [Number(l.bhk)] : []).join(", "),
       possession: s("possession"), rera: s("rera"), badges: badgeList(s("badge")), connectingRoad: s("connectingRoad"),
-      floorplan: s("floorplan"), postedAt: s("postedAt"), summary: s("summary"), description: s("description"),
+      floorplan: s("floorplan"), masterPlan: s("masterPlan"), postedAt: s("postedAt"), summary: s("summary"), description: s("description"),
       notes: (l.notes as string[]) ?? [], features: (l.features as string[]) ?? [], images: (l.images as Img[]) ?? [],
       unitRows: ((l.unitTypes as { label?: string; bhk: number; area: number; price: number; psf?: number; floorplan?: string }[]) ?? []).map((u) => ({
         label: u.label || `${u.bhk} BHK ${s("type")}`.trim(), area: String(u.area), price: String(u.price), floorplan: u.floorplan ?? "",
@@ -333,7 +333,7 @@ export default function ListingForm({ id }: { id?: string }) {
     else set("developerLogo", r.url!);
   }
 
-  async function upload(e: ChangeEvent<HTMLInputElement>, to: "gallery" | "floorplan") {
+  async function upload(e: ChangeEvent<HTMLInputElement>, to: "gallery" | "floorplan" | "masterPlan") {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     const failed: string[] = [];
@@ -348,6 +348,7 @@ export default function ListingForm({ id }: { id?: string }) {
         continue; // one bad file doesn't stop the rest
       }
       if (to === "floorplan") set("floorplan", r.url!);
+      else if (to === "masterPlan") set("masterPlan", r.url!);
       else setF((p) => ({ ...p, images: [...p.images, { id: r.url!, alt: `${p.title || "Property"} - photo ${p.images.length + 1}` }] }));
     }
     setUploading("");
@@ -657,6 +658,24 @@ export default function ListingForm({ id }: { id?: string }) {
             </label>
           </Field>
         </div>
+        <div className="a-grid" style={{ marginTop: 12 }}>
+          <Field label="Master plan (optional)" name="masterPlan" error={err("masterPlan")} hint="The site / layout plan of the whole project. Shown on the property page only when added. Upload, or paste a link / path">
+            <input {...bind("masterPlan")} />
+          </Field>
+          <Field label=" " name="mpup">
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <label className="a-btn" style={{ cursor: "pointer" }}>
+                {f.masterPlan ? "Replace master plan" : "Upload master plan"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => upload(e, "masterPlan")} />
+              </label>
+              {f.masterPlan ? <button type="button" className="a-btn danger" onClick={() => set("masterPlan", "")}>Remove</button> : null}
+            </div>
+          </Field>
+        </div>
+        {f.masterPlan ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={f.masterPlan} alt="Master plan preview" style={{ marginTop: 10, maxWidth: 320, borderRadius: 8, border: "1px solid var(--line, #ddd)" }} />
+        ) : null}
       </section>
 
       <section className="a-card">

@@ -134,6 +134,7 @@ model Listing {
   areaMax        Int?
   unitTypes      Json?
   floorplan      String?
+  masterPlan     String?
   connectingRoad String?
   summary        String
   description    String

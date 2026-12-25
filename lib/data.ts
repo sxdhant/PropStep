@@ -59,6 +59,7 @@ export const toListing = (r: ListingRow, badgeDefs?: BadgeDef[]): Listing => ({
   age: r.age ?? "",
   possession: r.possession ?? "",
   floorplan: r.floorplan ?? undefined,
+  masterPlan: r.masterPlan ?? undefined,
   unit_types: ((r.unitTypes as { label?: string; bhk: number; area: number; price: number; psf?: number; floorplan?: string }[] | null) ?? undefined)?.map((u) => ({ ...u, label: u.label || `${u.bhk} BHK ${r.type}` })),
   price_psf: perSqft(r),
   map_url: r.mapUrl ?? undefined,
