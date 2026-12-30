@@ -81,16 +81,20 @@ export function Split({ children }: { children: ReactNode }) {
 function splitLettersNode(node: ReactNode, counter: { i: number }): ReactNode {
   return Children.map(node, (child) => {
     if (typeof child === "string" || typeof child === "number") {
+      // Each word's letters are kept together, so a wrapping headline only breaks at spaces
       return String(child)
-        .split("")
-        .map((ch, idx) => {
-          if (/^\s$/.test(ch)) return ch;
-          const wi = counter.i++;
+        .split(/(\s+)/)
+        .map((word, w) => {
+          if (!word.trim()) return word;
           return (
-            <span className="split-w" key={`l${idx}`}>
-              <span className="split-i" style={{ "--wi": wi } as CSSProperties}>
-                {ch}
-              </span>
+            <span style={{ whiteSpace: "nowrap" }} key={`w${w}`}>
+              {word.split("").map((ch, idx) => (
+                <span className="split-w" key={`l${idx}`}>
+                  <span className="split-i" style={{ "--wi": counter.i++ } as CSSProperties}>
+                    {ch}
+                  </span>
+                </span>
+              ))}
             </span>
           );
         });
