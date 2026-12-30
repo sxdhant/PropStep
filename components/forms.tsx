@@ -30,7 +30,7 @@ function errorFor(el: Control, form: HTMLFormElement): string {
   }
   const v = el.value.trim();
   const label = labelOf(el);
-  if (el.required && !v) return `${el.tagName === "SELECT" ? "Please choose " : "Please enter "}${/^(a|an|your)\s/.test(label) ? "" : "your "}${label}.`;
+  if (el.required && !v) return `${el.tagName === "SELECT" || el.classList.contains("dd-form__proxy") ? "Please choose " : "Please enter "}${/^(a|an|your)\s/.test(label) ? "" : "your "}${label}.`;
   if (v && el.dataset.validate === "phone" && !PHONE(v)) return "Enter a 10-digit Indian mobile number, for example 98450 12345. Outside India? Start with + and your country code.";
   if (v && el instanceof HTMLInputElement && el.type === "email" && !EMAIL.test(v)) return "Enter an email address like name@example.com.";
   return "";
@@ -638,7 +638,7 @@ export function EnquiryForm({ prefix, phone, subject, title = "Talk to an adviso
     >
       {subject ? <input type="hidden" name="subject" value={subject} /> : null}
       {types ? (
-        <SelectField
+        <DropdownField
           key={initialType || "none"}
           id={`${prefix}-type`}
           label="How can we help?"
